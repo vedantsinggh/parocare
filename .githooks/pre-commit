@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+# Checks only the packages with staged changes.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+for package in parocare-backend parocare-web; do
+  if ! git diff --cached --quiet -- "$package"; then
+    echo "pre-commit: checking $package"
+    npm --prefix "$package" run typecheck
+    npm --prefix "$package" run lint
+    npm --prefix "$package" test
+  fi
+done

@@ -2,6 +2,10 @@
 
 Monorepo for the Parocare platform.
 
+Node 22 is required (`.nvmrc`). To check changes before each commit, run `git config core.hooksPath .githooks` once.
+
+Project documentation, including the current handover, is in [`documentation/`](./documentation/README.md).
+
 ## Packages
 
 - [`parocare-backend`](./parocare-backend/README.md) — TypeScript / Fastify / Drizzle API on PostgreSQL

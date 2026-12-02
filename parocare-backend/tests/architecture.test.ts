@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,31 +6,21 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
-const boundaries: ReadonlyArray<{ directory: string; forbidden: readonly string[] }> = [
-  {
-    directory: 'modules/users/domain',
-    forbidden: [
-      'fastify',
-      'drizzle-orm',
-      'zod',
-      '/infrastructure/',
-      '/presentation/',
-      '/application/',
-    ],
-  },
-  {
-    directory: 'modules/users/application',
-    forbidden: ['fastify', 'drizzle-orm', 'zod', '/infrastructure/', '/presentation/'],
-  },
-  {
-    directory: 'modules/users/presentation',
-    forbidden: ['drizzle-orm', '/infrastructure/'],
-  },
-  {
-    directory: 'modules/users/infrastructure',
-    forbidden: ['fastify', '/presentation/', '/application/'],
-  },
-];
+const layerRules: Readonly<Record<string, readonly string[]>> = {
+  domain: ['fastify', 'drizzle-orm', 'zod', '/infrastructure/', '/presentation/', '/application/'],
+  application: ['fastify', 'drizzle-orm', 'zod', '/infrastructure/', '/presentation/'],
+  presentation: ['drizzle-orm', '/infrastructure/'],
+  infrastructure: ['fastify', '/presentation/', '/application/'],
+};
+
+const boundaries = readdirSync(path.join(root, 'modules')).flatMap((moduleName) =>
+  Object.entries(layerRules)
+    .map(([layer, forbidden]) => ({
+      directory: path.join('modules', moduleName, layer),
+      forbidden,
+    }))
+    .filter((boundary) => existsSync(path.join(root, boundary.directory))),
+);
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((entry) => {
@@ -48,6 +38,7 @@ function importSources(source: string): string[] {
 
 describe('architecture', () => {
   it('keeps the module dependency rule', () => {
+    expect(boundaries.length).toBeGreaterThan(0);
     const violations: string[] = [];
     for (const boundary of boundaries) {
       const directory = path.join(root, boundary.directory);

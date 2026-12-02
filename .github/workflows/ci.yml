@@ -7,12 +7,26 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: paro_care
+          POSTGRES_PASSWORD: paro_care
+          POSTGRES_DB: paro_care
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paro_care"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: parocare-backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -21,6 +35,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://paro_care:paro_care@localhost:5432/paro_care
+      - run: npm run build
 
   web:
     runs-on: ubuntu-latest
@@ -28,14 +45,54 @@ jobs:
       run:
         working-directory: parocare-web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: parocare-web/package-lock.json
       - run: npm ci
+      - name: API types are up to date
+        run: npm run api:types && git diff --exit-code -- packages/api/src/generated
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: paro_care
+          POSTGRES_PASSWORD: paro_care
+          POSTGRES_DB: paro_care
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paro_care"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://paro_care:paro_care@localhost:5432/paro_care
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            parocare-backend/package-lock.json
+            parocare-web/package-lock.json
+      - run: npm ci
+        working-directory: parocare-backend
+      - run: npm ci
+        working-directory: parocare-web
+      - run: npx playwright install --with-deps chromium
+        working-directory: parocare-web
+      - run: npm run test:e2e
+        working-directory: parocare-web

@@ -57,6 +57,7 @@ export const Permission = {
       create: 'scheduling.visits.create',
       read: 'scheduling.visits.read',
       update: 'scheduling.visits.update',
+      cancel: 'scheduling.visits.cancel',
     },
     series: {
       create: 'scheduling.series.create',
@@ -66,6 +67,7 @@ export const Permission = {
     assignments: {
       read: 'scheduling.assignments.read',
       assign: 'scheduling.assignments.assign',
+      override: 'scheduling.assignments.override',
     },
     publication: {
       publish: 'scheduling.publication.publish',
@@ -130,9 +132,32 @@ export const Permission = {
       update: 'billing.drafts.update',
     },
   },
+  /** A caregiver's own records only. The API derives whose from the signed-in user. */
+  selfService: {
+    schedule: {
+      read: 'selfService.schedule.read',
+    },
+    offers: {
+      respond: 'selfService.offers.respond',
+    },
+    visits: {
+      clock: 'selfService.visits.clock',
+    },
+    notes: {
+      create: 'selfService.notes.create',
+    },
+    timeOff: {
+      create: 'selfService.timeOff.create',
+    },
+  },
   notifications: {
     inbox: {
       read: 'notifications.inbox.read',
+      update: 'notifications.inbox.update',
+    },
+    deliveries: {
+      read: 'notifications.deliveries.read',
+      resolve: 'notifications.deliveries.resolve',
     },
   },
   reporting: {

@@ -2,7 +2,7 @@
 
 import { useSessionStore } from '@parocare/auth';
 
-import { hasAllPermissions, hasAnyPermission, hasPermission } from '../check.js';
+import { hasAllPermissions, hasAnyPermission, hasPermission } from '../check';
 
 export function useCan(permission: string): boolean {
   const permissions = useSessionStore((state) => state.permissions);

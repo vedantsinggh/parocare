@@ -34,6 +34,31 @@ export class ConcurrentModificationError extends DomainError {
   }
 }
 
+/** The actor holds the permission, but a business rule forbids this use of it. */
+export class ForbiddenActionError extends DomainError {
+  constructor(code: string, message: string, options?: ErrorOptions) {
+    super(code, 403, message, options);
+  }
+}
+
+/** Valid on its own, but not in the current state of things. */
+export class ConflictError extends DomainError {
+  constructor(code: string, message: string, options?: ErrorOptions) {
+    super(code, 409, message, options);
+  }
+}
+
+export class IdempotencyKeyReuseError extends DomainError {
+  constructor(options?: ErrorOptions) {
+    super(
+      'IDEMPOTENCY_KEY_REUSED',
+      422,
+      'Idempotency-Key was already used for a different request',
+      options,
+    );
+  }
+}
+
 export class AuthenticationError extends DomainError {
   constructor(message = 'Invalid or missing credentials', options?: ErrorOptions) {
     super('UNAUTHENTICATED', 401, message, options);

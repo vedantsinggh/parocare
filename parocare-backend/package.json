@@ -17,17 +17,23 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:migrate": "tsx --env-file=.env src/database/migrate-cli.ts",
-    "token:dev": "tsx --env-file=.env src/scripts/dev-token.ts"
+    "openapi:export": "tsx src/scripts/openapi-export.ts",
+    "seed": "tsx --env-file=.env src/scripts/seed.ts",
+    "provision": "tsx --env-file=.env src/scripts/provision.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
     "@fastify/rate-limit": "^11.2.2",
+    "@fastify/swagger": "^9.9.5",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
     "jose": "^6.2.17",
+    "moment-timezone": "0.6.6",
+    "nodemailer": "10.4.1",
     "pino": "^10.4.0",
     "postgres": "^4.1.1",
     "zod": "^4.6.7"

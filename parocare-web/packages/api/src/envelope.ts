@@ -37,11 +37,19 @@ export type ApiPageEnvelope<T> = PaginatedEnvelope<T> | ErrorEnvelope;
 export class ApiError extends Error {
   readonly code: string;
   readonly requestId: string | null;
+  /** HTTP status, or null when no response arrived. */
+  readonly status: number | null;
 
-  constructor(code: string, message: string, requestId: string | null = null) {
+  constructor(
+    code: string,
+    message: string,
+    requestId: string | null = null,
+    status: number | null = null,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.requestId = requestId;
+    this.status = status;
   }
 }

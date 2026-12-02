@@ -1,7 +1,9 @@
-export { useSession } from './hooks/use-session.js';
+export { createAuthClient, type AuthClient, type AuthClientOptions } from './auth-client';
+export { SessionProvider, useSession, useSessionStore } from './session-context';
 export {
   createSessionStore,
-  useSessionStore,
+  type Profile,
   type SessionState,
-  type SessionStorageKey,
-} from './session-store.js';
+  type SessionStatus,
+  type SessionStore,
+} from './session-store';

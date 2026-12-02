@@ -2,9 +2,11 @@ export {
   createApiClient,
   type ApiClient,
   type ApiClientOptions,
+  type Page,
+  type QueryParams,
   type RequestOptions,
   type TokenProvider,
-} from './client.js';
+} from './client';
 export {
   ApiError,
   type ApiEnvelope,
@@ -13,4 +15,5 @@ export {
   type PaginatedEnvelope,
   type ResponseMeta,
   type SuccessEnvelope,
-} from './envelope.js';
+} from './envelope';
+export type { paths } from './generated/schema';

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  listAgencyPermissions,
-  listAllPermissions,
-  listPlatformPermissions,
-} from '../catalog.js';
+import { listAgencyPermissions, listAllPermissions, listPlatformPermissions } from '../catalog';
 
 const PATTERN = /^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/;
 

@@ -1,4 +1,4 @@
-export { Permission, listAgencyPermissions, listAllPermissions } from './catalog.js';
-export { hasAllPermissions, hasAnyPermission, hasPermission } from './check.js';
-export { Can } from './components/can.js';
-export { useCan, useCanAll, useCanAny } from './hooks/use-can.js';
+export { Permission, listAgencyPermissions, listAllPermissions } from './catalog';
+export { hasAllPermissions, hasAnyPermission, hasPermission } from './check';
+export { Can } from './components/can';
+export { useCan, useCanAll, useCanAny } from './hooks/use-can';

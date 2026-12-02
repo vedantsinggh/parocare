@@ -13,6 +13,7 @@ export type SuccessResponse<T> = {
 export type PaginatedResponse<T> = {
   success: true;
   data: T[];
+  message: string;
   pagination: {
     page: number;
     pageSize: number;
@@ -55,11 +56,13 @@ export function paginated<T>(
   requestId: string,
   data: T[],
   pagination: PaginatedResponse<T>['pagination'],
+  message = '',
   now = new Date(),
 ): PaginatedResponse<T> {
   return {
     success: true,
     data,
+    message,
     pagination,
     meta: meta(requestId, now),
   };

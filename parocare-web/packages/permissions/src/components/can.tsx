@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useCan, useCanAll, useCanAny } from '../hooks/use-can.js';
+import { useCan, useCanAll, useCanAny } from '../hooks/use-can';
 
 type CanProps = {
   children: ReactNode;

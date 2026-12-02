@@ -1,31 +1,54 @@
 import { randomUUID } from 'node:crypto';
 
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
 import Fastify, { type FastifyInstance } from 'fastify';
 import {
   hasZodFastifySchemaValidationErrors,
   isResponseSerializationError,
+  jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod';
-import { MAX_BODY_BYTES, REQUEST_ID_PATTERN } from './config/constants.js';
+import { MAX_BODY_BYTES, REDACT_PATHS, REQUEST_ID_PATTERN } from './config/constants.js';
 import type { Env } from './config/env.js';
 import { AuthenticationError, DomainError } from './shared/errors/domain-error.js';
-import type { Principal } from './shared/http/actor.js';
+import type { OperatorPrincipal, Principal } from './shared/http/actor.js';
+import type { Idempotent } from './shared/http/idempotent.js';
 import { failure } from './shared/http/response.js';
 import { registerHealthRoutes } from './modules/health/health.routes.js';
-import type { UserController } from './modules/users/presentation/user.controller.js';
-import { registerUserRoutes } from './modules/users/presentation/user.routes.js';
+import type { AgencyModule } from './modules/agency/agency.module.js';
+import { registerSettingsRoutes } from './modules/agency/presentation/settings.routes.js';
+import type { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { registerNotificationRoutes } from './modules/notifications/presentation/notification.routes.js';
+import type { Operations } from './modules/operations.js';
+import { registerSchedulingRoutes } from './modules/scheduling/presentation/scheduling.routes.js';
+import { registerCoverageRoutes } from './modules/coverage/presentation/coverage.routes.js';
+import { registerMeRoutes } from './modules/verification/presentation/me.routes.js';
+import { registerCaregiverRoutes } from './modules/caregivers/presentation/caregiver.routes.js';
+import { registerClientRoutes } from './modules/clients/presentation/client.routes.js';
+import type { IdentityModule } from './modules/identity/identity.module.js';
+import { registerAccountRoutes } from './modules/identity/presentation/account.routes.js';
+import {
+  registerAuthRoutes,
+  registerPlatformAuthRoutes,
+} from './modules/identity/presentation/auth.routes.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
     actor: Principal | null;
+    operator: OperatorPrincipal | null;
+  }
+  interface FastifyContextConfig {
+    /** Reachable without an access token. */
+    public?: boolean;
   }
 }
 
-const PUBLIC_PATHS = new Set(['/health', '/ready']);
+const PLATFORM_PREFIX = '/api/platform/';
 
 export type AppDependencies = {
   nodeEnv: Env['NODE_ENV'];
@@ -33,14 +56,14 @@ export type AppDependencies = {
   corsOrigins: readonly string[];
   rateLimitMax: number;
   trustProxy: boolean;
-  users: UserController;
-  verifyToken: (token: string) => Promise<Principal>;
+  authAttemptsPerMinute: number;
+  identity: Pick<IdentityModule, 'auth' | 'platformAuth' | 'accounts'>;
+  agency: Pick<AgencyModule, 'settings'>;
+  notifications: Pick<NotificationsModule, 'inbox'>;
+  operations: Omit<Operations, 'outboxHandlers'>;
+  idempotent: Idempotent;
   checkDatabase: () => Promise<boolean>;
 };
-
-function requestPath(url: string): string {
-  return url.split('?')[0] ?? '/';
-}
 
 function validationMessage(error: { validation: ReadonlyArray<{ message?: string }> }): string {
   const details = error.validation
@@ -58,10 +81,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         ? false
         : {
             level: deps.logLevel,
-            redact: {
-              paths: ['req.headers.authorization', 'req.body.password', 'password', 'passwordHash'],
-              censor: '[redacted]',
-            },
+            redact: { paths: [...REDACT_PATHS], censor: '[redacted]' },
           },
     genReqId: (request) => {
       const header = request.headers['x-request-id'];
@@ -75,14 +95,29 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   app.decorateRequest('actor', null);
+  app.decorateRequest('operator', null);
 
   await app.register(cors, {
     origin: deps.corsOrigins.length > 0 ? [...deps.corsOrigins] : false,
+    // The refresh cookie travels with cross-origin requests from the apps.
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
   await app.register(helmet);
+  await app.register(cookie);
   await app.register(rateLimit, {
     max: deps.rateLimitMax,
     timeWindow: '1 minute',
+  });
+
+  // Registered before the routes so it sees them. The document is exported, not served.
+  await app.register(swagger, {
+    openapi: {
+      info: { title: 'Parocare API', version: '0.1.0' },
+      components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer' } } },
+      security: [{ bearer: [] }],
+    },
+    transform: jsonSchemaTransform,
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -125,7 +160,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   app.addHook('onRequest', async (request, reply) => {
     reply.header('x-request-id', request.id);
-    if (request.method === 'OPTIONS' || PUBLIC_PATHS.has(requestPath(request.url))) {
+    if (request.method === 'OPTIONS' || request.routeOptions.config.public) {
       return;
     }
     const header = request.headers.authorization;
@@ -136,10 +171,30 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     if (token.length === 0) {
       throw new AuthenticationError('Invalid or missing credentials');
     }
-    request.actor = await deps.verifyToken(token);
+    // Unknown paths also require a token, so they reveal nothing.
+    if (request.routeOptions.url?.startsWith(PLATFORM_PREFIX)) {
+      request.operator = await deps.identity.platformAuth.authenticate(token);
+    } else {
+      request.actor = await deps.identity.auth.authenticate(token);
+    }
   });
 
   registerHealthRoutes(app, deps.checkDatabase);
-  registerUserRoutes(app, deps.users);
+  const authOptions = {
+    secure: deps.nodeEnv === 'production',
+    allowedOrigins: deps.corsOrigins,
+    attemptsPerMinute: deps.authAttemptsPerMinute,
+  };
+  registerAuthRoutes(app, deps.identity.auth, authOptions);
+  registerPlatformAuthRoutes(app, deps.identity.platformAuth, authOptions);
+  registerAccountRoutes(app, deps.identity.accounts, deps.idempotent);
+  registerSettingsRoutes(app, deps.agency.settings);
+  registerNotificationRoutes(app, deps.notifications.inbox);
+  const { clients, caregivers, scheduling, coverage, verification } = deps.operations;
+  registerClientRoutes(app, clients.clients);
+  registerCaregiverRoutes(app, caregivers.caregivers);
+  registerSchedulingRoutes(app, scheduling.scheduling, deps.idempotent);
+  registerCoverageRoutes(app, coverage.coverage, deps.idempotent);
+  registerMeRoutes(app, verification.work, coverage.coverage, caregivers.caregivers);
   return app;
 }

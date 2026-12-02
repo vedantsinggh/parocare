@@ -32,17 +32,24 @@ packages/permissions  module.submodule.action catalog, useCan, Can
 
 ## State
 
-- Zustand (`packages/auth`) holds the session: token, actorId, tenantId, permissions, plus draft UI state when needed.
-- Agency app storage key: `parocare.web.session`. Admin portal key: `parocare.admin.session`.
-- TanStack Query holds server data (lists, visit cache, mutations). Query hooks are not part of this skeleton; add them under the submodule `api/` folder when building a screen.
+- Zustand (`packages/auth`) holds the session: status, access token, user and permissions, plus draft UI state when needed.
+- The access token stays in memory. Never write it to browser storage. `createAuthClient` renews it from the API's `httpOnly` refresh cookie.
+- Each app creates its store in `src/lib/session.ts` and passes it to `SessionProvider`. Packages read the session through that provider, never through a shared singleton.
+- TanStack Query holds server data (lists, visit cache, mutations). Query hooks live in the submodule `api/` folder. Include the tenant in query keys.
+- Request and response types come from `packages/api/src/generated`, created by `npm run api:types` from `parocare-backend/openapi.json`. Do not edit or duplicate them.
 - Do not put users, visits, or invoices in Zustand.
+
+## Dates and times
+
+- The API sends agency dates and minutes after midnight, or ready-made text. Show them with `features/records/clock-text.ts`. Never convert them with the browser's timezone.
 
 ## Styling
 
 - Do not use React `style={{}}` attributes.
 - Tailwind utility classes live on components in `packages/ui` or in feature components.
 - Variants use `class-variance-authority` when a component has more than one visual state.
-- Theme values (color, radius, type) live in `packages/ui/src/styles/globals.css`.
+- Theme values (color, radius, type) live in `packages/ui/src/styles/globals.css`. Use token names, never raw colors.
+- Reuse the shared components for pages: `AppShell`, `PageHeader`, `DataTable`, `Dialog`, `Drawer`, `StatusBadge`, and the loading, empty, error and no-access states.
 - Prefer named components over long utility strings in page JSX.
 
 ## Dependency direction
@@ -78,6 +85,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run test:e2e   # needs the backend database running
 ```
 
 Leave both apps' `dev` servers stopped after a build unless the task asks you to demo UI.
@@ -87,5 +95,5 @@ Leave both apps' `dev` servers stopped after a build unless the task asks you to
 - Success: `{ success: true, data, message, meta: { timestamp, requestId } }`
 - Error: `{ success: false, error: { code, message }, meta }`
 - Page: includes `pagination: { page, pageSize, totalItems }`
-- `tenantId` comes from the JWT. Request bodies never set it.
+- `tenantId` comes from the signed-in account. Request bodies never set it.
 - Optimistic updates use the integer `version` field from the API.

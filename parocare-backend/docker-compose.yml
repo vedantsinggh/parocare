@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: paro_care
       POSTGRES_DB: paro_care
     ports:
-      - '5432:5432'
+      - '${DB_PORT:-5432}:5432'
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U paro_care -d paro_care']
       interval: 5s

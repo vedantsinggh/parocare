@@ -1,9 +1,71 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
-import { usersTable } from '../modules/users/infrastructure/user.table.js';
+import { auditLogTable, idempotencyKeysTable, outboxEventsTable } from './platform.tables.js';
+import {
+  oneTimeTokensTable,
+  operatorsTable,
+  sessionsTable,
+  userPermissionsTable,
+  userRolesTable,
+  usersTable,
+} from '../modules/identity/infrastructure/tables.js';
+import {
+  emailDeliveriesTable,
+  notificationsTable,
+} from '../modules/notifications/infrastructure/tables.js';
+import {
+  availabilityTable,
+  caregiversTable,
+  credentialsTable,
+  credentialTypesTable,
+  engagementsTable,
+  timeOffTable,
+} from '../modules/caregivers/infrastructure/tables.js';
+import {
+  clientContactsTable,
+  clientLocationsTable,
+  clientRequirementsTable,
+  clientsTable,
+  clientStatusHistoryTable,
+} from '../modules/clients/infrastructure/tables.js';
+import { callOffsTable, offersTable } from '../modules/coverage/infrastructure/tables.js';
+import { visitSeriesTable, visitsTable } from '../modules/scheduling/infrastructure/tables.js';
+import {
+  clockEventsTable,
+  visitNotesTable,
+} from '../modules/verification/infrastructure/tables.js';
+import { agenciesTable } from './agencies.table.js';
 
 export const schema = {
+  agencies: agenciesTable,
   users: usersTable,
+  userRoles: userRolesTable,
+  userPermissions: userPermissionsTable,
+  oneTimeTokens: oneTimeTokensTable,
+  sessions: sessionsTable,
+  operators: operatorsTable,
+  notifications: notificationsTable,
+  emailDeliveries: emailDeliveriesTable,
+  clients: clientsTable,
+  clientContacts: clientContactsTable,
+  clientLocations: clientLocationsTable,
+  clientRequirements: clientRequirementsTable,
+  clientStatusHistory: clientStatusHistoryTable,
+  caregivers: caregiversTable,
+  engagements: engagementsTable,
+  credentialTypes: credentialTypesTable,
+  credentials: credentialsTable,
+  availability: availabilityTable,
+  timeOff: timeOffTable,
+  visitSeries: visitSeriesTable,
+  visits: visitsTable,
+  callOffs: callOffsTable,
+  offers: offersTable,
+  clockEvents: clockEventsTable,
+  visitNotes: visitNotesTable,
+  auditLog: auditLogTable,
+  outboxEvents: outboxEventsTable,
+  idempotencyKeys: idempotencyKeysTable,
 };
 
 export type AppSchema = typeof schema;

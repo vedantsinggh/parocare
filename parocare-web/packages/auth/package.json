@@ -13,6 +13,7 @@
     "react": "^19.0.0"
   },
   "dependencies": {
+    "@parocare/api": "0.1.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

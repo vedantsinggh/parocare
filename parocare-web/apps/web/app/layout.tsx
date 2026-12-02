@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 
 import '@parocare/ui/globals.css';
 
+import { Providers } from '@/shell/providers';
+
 export const metadata: Metadata = {
   title: 'Parocare',
   description: 'Agency product for Parocare',
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
