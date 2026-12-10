@@ -112,7 +112,20 @@ export function createCaregiversModule(deps: {
         : null;
     },
   };
+  const payRates = async (tenantId: string) => {
+    const people = await stores.caregivers.list(tenantId);
+    const engagements = await stores.engagements.list(tenantId);
+    return engagements.map((item) => ({
+      caregiverId: item.caregiverId,
+      name: people.find((person) => person.id === item.caregiverId)?.name ?? '',
+      type: item.type,
+      startsOn: item.startsOn,
+      endsOn: item.endsOn,
+      payRateCents: item.payRateCents,
+    }));
+  };
   return {
+    payRates,
     caregivers: new CaregiverService(
       stores,
       deps.records,

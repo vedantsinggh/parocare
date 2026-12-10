@@ -33,7 +33,21 @@ import { visitSeriesTable, visitsTable } from '../modules/scheduling/infrastruct
 import {
   clockEventsTable,
   visitNotesTable,
+  visitReviewsTable,
 } from '../modules/verification/infrastructure/tables.js';
+import {
+  agreementsTable,
+  draftLinesTable,
+  draftsTable,
+} from '../modules/billing/infrastructure/tables.js';
+import {
+  incidentEntriesTable,
+  incidentsTable,
+} from '../modules/incidents/infrastructure/tables.js';
+import {
+  timesheetLinesTable,
+  timesheetPeriodsTable,
+} from '../modules/timesheets/infrastructure/tables.js';
 import { agenciesTable } from './agencies.table.js';
 
 export const schema = {
@@ -63,6 +77,14 @@ export const schema = {
   offers: offersTable,
   clockEvents: clockEventsTable,
   visitNotes: visitNotesTable,
+  visitReviews: visitReviewsTable,
+  timesheetPeriods: timesheetPeriodsTable,
+  timesheetLines: timesheetLinesTable,
+  agreements: agreementsTable,
+  drafts: draftsTable,
+  draftLines: draftLinesTable,
+  incidents: incidentsTable,
+  incidentEntries: incidentEntriesTable,
   auditLog: auditLogTable,
   outboxEvents: outboxEventsTable,
   idempotencyKeys: idempotencyKeysTable,

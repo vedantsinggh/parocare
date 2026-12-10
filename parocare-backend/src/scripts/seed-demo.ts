@@ -298,6 +298,8 @@ async function seed(database: DatabaseContext, options: SeedOptions): Promise<Se
         type: o.kind,
         startsOn: addDays(start, -300),
         endsOn: null,
+        // Pay is agreed per agency; samples leave it blank.
+        payRateCents: null,
       });
     }
     if (o.firstAidUntil !== null) {
@@ -674,6 +676,48 @@ async function seed(database: DatabaseContext, options: SeedOptions): Promise<Se
     version: tom.version,
   });
   await changeStatus(client('Helen Brooks').id, 'hospitalized', 'Admitted, expected five days');
+
+  // Billing agreements without rates (none agreed yet), and incidents.
+  const { billing } = operations.billing;
+  for (const name of ['Margaret Chen', 'James Wong', 'Doris Campbell']) {
+    await billing.addAgreement(office, client(name).id, {
+      basis: name === 'James Wong' ? 'scheduled' : 'actual',
+      rateCents: null,
+      minimumMinutes: name === 'Doris Campbell' ? 60 : null,
+      roundingMinutes: name === 'Margaret Chen' ? 15 : null,
+      taxBasisPoints: null,
+      startsOn: addDays(start, -30),
+      endsOn: null,
+      notes: null,
+    });
+  }
+  const { incidents } = operations.incidents;
+  const late = await incidents.create(office, {
+    summary: 'Family concern about a late arrival',
+    description: 'The daughter called: the caregiver arrived after the agreed time.',
+    severity: 'medium',
+    ownerId: office.actorId,
+    clientId: client('Margaret Chen').id,
+    caregiverId: person('Asha Patel').id,
+    visitId: null,
+  });
+  await incidents.addEntry(office, late.id, {
+    kind: 'action',
+    body: 'Called the family and apologised.',
+  });
+  const damage = await incidents.create(office, {
+    summary: 'Broken vase reported',
+    description: null,
+    severity: 'low',
+    ownerId: null,
+    clientId: client('James Wong').id,
+    caregiverId: null,
+    visitId: null,
+  });
+  await incidents.resolve(office, damage.id, {
+    resolution: 'Client confirmed it was already chipped; no further action.',
+    version: damage.version,
+  });
 
   // Nothing was sent, so nothing may look sent or be retried.
   await deliver();

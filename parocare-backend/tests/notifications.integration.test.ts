@@ -142,6 +142,9 @@ describe.each(engines)('notifications and settings on $engine', ({ open }) => {
       timezone: 'America/Vancouver',
       opsEmail: 'ops@accepted.test',
       offerDeadlineMinutes: null,
+      visitToleranceMinutes: 15,
+      timesheetPeriod: 'biweekly',
+      timesheetAnchor: '2026-01-05',
       version: 1,
     });
     await h.join(owner, 'new@accepted.test', ['scheduler']);
@@ -196,6 +199,9 @@ describe.each(engines)('notifications and settings on $engine', ({ open }) => {
       timezone: 'America/Vancouver',
       opsEmail: null,
       offerDeadlineMinutes: null,
+      visitToleranceMinutes: 15,
+      timesheetPeriod: 'biweekly',
+      timesheetAnchor: '2026-01-05',
       version: 1,
     });
 
@@ -238,6 +244,9 @@ describe.each(engines)('notifications and settings on $engine', ({ open }) => {
         timezone: 'America/Vancouver',
         opsEmail: null,
         offerDeadlineMinutes: null,
+        visitToleranceMinutes: 15,
+        timesheetPeriod: 'biweekly',
+        timesheetAnchor: '2026-01-05',
         version: 1,
       }),
       get(`${inbox}/follow-ups`, carer),

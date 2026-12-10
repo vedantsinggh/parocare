@@ -24,6 +24,8 @@ export type Engagement = RecordMeta & {
   type: (typeof ENGAGEMENT_TYPES)[number];
   startsOn: string;
   endsOn: string | null;
+  /** Hourly, in cents. Blank until agreed. */
+  payRateCents: number | null;
 };
 
 export type CredentialType = RecordMeta & {

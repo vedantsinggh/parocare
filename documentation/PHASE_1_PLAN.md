@@ -5,7 +5,7 @@ Phase 1 lets private-pay BC home-care agencies (pilot: 10–60 caregivers) run s
 
 **Sources, in order of precedence:** Founder requirements → [PRD](../parocare-web/docs/PRD-Phase-1.md) → existing code and [`AGENTS.md`](../parocare-web/AGENTS.md) → [design system](./DESIGN_SYSTEM.md) and [reference documents](./reference/).
 
-## Progress (2026-12-01)
+## Progress (2026-12-06)
 
 | Subphase | Status |
 |---|---|
@@ -16,8 +16,10 @@ Phase 1 lets private-pay BC home-care agencies (pilot: 10–60 caregivers) run s
 | 4 · Clients, 5 · Caregivers | Done, merged |
 | 6 · Scheduling, 7 · Series and publication | Done, merged |
 | 8 · Coverage, 9 · Caregiver mobile web and clock | Done, merged |
-| 10 · Verification | **Next** |
-| 11–16 | Not started |
+| 10 · Verification | Done, on branch `feat/phase1-verification` |
+| 11 · Timesheets, 12 · Billing drafts, 13 · Incidents | Done with default answers, on branch `feat/phase1-hours-money-incidents` |
+| 14 · Dashboard and reports | **Next** |
+| 15–16 | Not started |
 
 The findings table below describes the code **before** subphase 0. Findings assigned to subphases 0–9 are resolved; permission strings assigned to later subphases are still to be added.
 

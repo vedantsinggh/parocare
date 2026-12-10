@@ -15,6 +15,9 @@ export class DrizzleSettingsRepository implements SettingsRepository {
         timezone: agencies.timezone,
         opsEmail: agencies.opsEmail,
         offerDeadlineMinutes: agencies.offerDeadlineMinutes,
+        visitToleranceMinutes: agencies.visitToleranceMinutes,
+        timesheetPeriod: agencies.timesheetPeriod,
+        timesheetAnchor: agencies.timesheetAnchor,
         version: agencies.version,
       })
       .from(agencies)

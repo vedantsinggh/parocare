@@ -470,6 +470,14 @@ export class SchedulingService implements FutureVisits {
     );
   }
 
+  /** Every visit dated in a range, in order. */
+  async inRange(tenantId: string, from: string, to: string): Promise<Visit[]> {
+    const visits = await this.editor.kind.store.list(tenantId, {
+      between: { field: 'date', from, to },
+    });
+    return visits.sort(inOrder);
+  }
+
   lockVisit(tenantId: string, id: string): Promise<Visit> {
     return this.editor.lock(tenantId, id);
   }

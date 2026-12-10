@@ -1,6 +1,7 @@
-import { date, integer, pgTable, text, uuid, varchar } from 'drizzle-orm/pg-core';
+import { bigint, date, integer, pgTable, text, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { auditColumns, instant } from '../../../database/columns.js';
+import type { ReviewAction } from '../domain/review.js';
 
 const base = () => ({
   id: uuid('id').primaryKey(),
@@ -23,5 +24,16 @@ export const visitNotesTable = pgTable('visit_notes', {
   ...base(),
   caregiverId: uuid('caregiver_id'),
   body: text('body').notNull(),
+  ...auditColumns(),
+});
+
+export const visitReviewsTable = pgTable('visit_reviews', {
+  ...base(),
+  caregiverId: uuid('caregiver_id'),
+  action: varchar('action', { length: 20 }).$type<ReviewAction>().notNull(),
+  reason: varchar('reason', { length: 500 }).notNull(),
+  actualStart: instant('actual_start'),
+  actualEnd: instant('actual_end'),
+  seq: bigint('seq', { mode: 'number' }).generatedAlwaysAsIdentity(),
   ...auditColumns(),
 });

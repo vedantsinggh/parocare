@@ -40,7 +40,7 @@ export type CaregiverStores = {
 };
 
 export type CaregiverInput = Omit<NewRecord<Caregiver>, 'userId'>;
-export type EngagementInput = Pick<Engagement, 'type' | 'startsOn' | 'endsOn'>;
+export type EngagementInput = Pick<Engagement, 'type' | 'startsOn' | 'endsOn' | 'payRateCents'>;
 export type CredentialTypeInput = Pick<CredentialType, 'name' | 'mandatory'>;
 export type CredentialInput = Omit<NewRecord<Credential>, 'caregiverId'>;
 export type AvailabilityInput = Pick<Availability, 'weekly' | 'exceptions'>;
@@ -236,15 +236,18 @@ export class CaregiverService {
   async engagements(actor: ActorContext, caregiverId: string): Promise<Engagement[]> {
     authorize(actor, P.caregivers.engagements.read);
     await this.records.require(this.caregiver, actor.tenantId, caregiverId);
-    return this.engagement.store.list(actor.tenantId, {
+    const items = await this.engagement.store.list(actor.tenantId, {
       where: { caregiverId },
       orderBy: 'startsOn',
       direction: 'desc',
     });
+    const mayPay = actor.permissions.includes(P.timesheets.payables.read);
+    return items.map((item) => (mayPay ? item : { ...item, payRateCents: null }));
   }
 
   addEngagement(actor: ActorContext, caregiverId: string, input: EngagementInput) {
     authorize(actor, P.caregivers.engagements.update);
+    this.assertMaySetPay(actor, input.payRateCents);
     return this.underCaregiver(actor, caregiverId, async () => {
       await this.assertNoOverlap(actor.tenantId, caregiverId, input);
       return this.records.create(this.engagement, actor, { ...input, caregiverId });
@@ -260,6 +263,11 @@ export class CaregiverService {
     authorize(actor, P.caregivers.engagements.update);
     const { version, ...patch } = input;
     return this.underCaregiver(actor, caregiverId, async () => {
+      const current = await this.records.require(this.engagement, actor.tenantId, id);
+      // Someone who cannot see pay keeps the rate that is there.
+      if (!actor.permissions.includes(P.timesheets.payables.read)) {
+        patch.payRateCents = current.payRateCents;
+      }
       await this.child(this.engagement, actor, caregiverId, id);
       await this.assertNoOverlap(actor.tenantId, caregiverId, patch, id);
       return this.records.change(this.engagement, actor, id, version, patch);
@@ -484,6 +492,12 @@ export class CaregiverService {
     }
   }
 
+  private assertMaySetPay(actor: ActorContext, payRateCents: number | null): void {
+    if (payRateCents !== null) {
+      authorize(actor, P.timesheets.payables.read);
+    }
+  }
+
   /** A caregiver is engaged one way at a time, though that can change over time. */
   private async assertNoOverlap(
     tenantId: string,
@@ -494,7 +508,9 @@ export class CaregiverService {
     assertPeriod(input);
     const others = await this.engagement.store.list(tenantId, { where: { caregiverId } });
     if (others.some((other) => other.id !== keep && periodsOverlap(other, input))) {
-      throw new ValidationError('This overlaps another engagement. End that one first.');
+      throw new ValidationError(
+        'This caregiver already has an engagement for some of these dates. To change the pay rate or dates, click Edit on that engagement instead.',
+      );
     }
   }
 

@@ -15,7 +15,7 @@ import {
 import { useForm } from 'react-hook-form';
 
 import { useSaveSettings, useSettings, type Settings } from './api';
-import { fromForm, settingsSchema, toForm, type SettingsForm } from './form-values';
+import { fromForm, settingsSchema, toForm, type SettingsForm, PERIODS } from './form-values';
 
 function timezoneOptions(current: string) {
   const zones = Intl.supportedValuesOf('timeZone');
@@ -67,6 +67,21 @@ function Form({ settings }: { settings: Settings }) {
           hint="Leave blank until your agency has decided"
           error={errors.offerDeadlineHours?.message}
           {...form.register('offerDeadlineHours')}
+        />
+        <TextField
+          label="Visit tolerance (minutes)"
+          inputMode="numeric"
+          hint="How far a visit may run off schedule before it needs review"
+          error={errors.tolerance?.message}
+          {...form.register('tolerance')}
+        />
+        <SelectField label="Pay period" options={PERIODS} {...form.register('timesheetPeriod')} />
+        <TextField
+          label="Pay periods count from"
+          type="date"
+          hint="A Monday. Used for weekly and two-weekly periods"
+          error={errors.timesheetAnchor?.message}
+          {...form.register('timesheetAnchor')}
         />
         {canUpdate ? (
           <div>

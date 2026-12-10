@@ -13,6 +13,10 @@ import { createClientsModule } from './clients/clients.module.js';
 import { createCoverageModule, type CoverageModule } from './coverage/coverage.module.js';
 import type { IdentityModule } from './identity/identity.module.js';
 import { createSchedulingModule, type SchedulingModule } from './scheduling/scheduling.module.js';
+import { lockAgency } from '../database/lock-agency.js';
+import { createBillingModule } from './billing/billing.module.js';
+import { createIncidentsModule } from './incidents/incidents.module.js';
+import { createTimesheetsModule } from './timesheets/timesheets.module.js';
 import { createVerificationModule } from './verification/verification.module.js';
 
 /** Builds the modules that work on visits. They refer to each other, so some links are late. */
@@ -77,12 +81,49 @@ export function createOperations(deps: {
     records,
     ...lookups,
     scheduling: scheduling.scheduling,
+    tolerance: agency.visitTolerance,
+    settled: () => (tenantId, date) => timesheets.timesheets.isSettled(tenantId, date),
+  });
+  const timesheets = createTimesheetsModule({
+    database,
+    records,
+    reviews: verification.reviews,
+    rates: caregivers.payRates,
+    settings: agency.periodSettings,
+    clock: agency.clock,
+  });
+  const billing = createBillingModule({
+    database,
+    records,
+    reviews: verification.reviews,
+    clients: clients.lookup,
+    lockAgency: lockAgency(database),
+    clock: agency.clock,
+  });
+  const incidents = createIncidentsModule({
+    database,
+    records,
+    ...lookups,
+    scheduling: scheduling.scheduling,
+    staff,
+    notifier,
+    lockAgency: lockAgency(database),
   });
   const outboxHandlers: OutboxHandlers = new Map([
     ...scheduling.outboxHandlers,
     ...coverage.outboxHandlers,
   ]);
-  return { clients, caregivers, scheduling, coverage, verification, outboxHandlers };
+  return {
+    clients,
+    caregivers,
+    scheduling,
+    coverage,
+    verification,
+    timesheets,
+    billing,
+    incidents,
+    outboxHandlers,
+  };
 }
 
 export type Operations = ReturnType<typeof createOperations>;

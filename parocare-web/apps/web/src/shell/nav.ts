@@ -69,7 +69,7 @@ export const agencyNav: readonly Entry[] = [
     href: '/visits',
     label: 'Visits',
     icon: ClipboardCheck,
-    permission: Permission.verification.clock.read,
+    permission: Permission.verification.exceptions.read,
   },
   {
     href: '/timesheets',

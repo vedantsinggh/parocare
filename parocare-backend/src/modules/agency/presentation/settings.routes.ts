@@ -19,6 +19,9 @@ const values = {
     .min(MIN_OFFER_DEADLINE_MINUTES)
     .max(MAX_OFFER_DEADLINE_MINUTES)
     .nullable(),
+  visitToleranceMinutes: z.number().int().min(0).max(240),
+  timesheetPeriod: z.enum(['weekly', 'biweekly', 'semimonthly']),
+  timesheetAnchor: z.iso.date(),
   version: z.number().int().positive(),
 };
 const settingsSchema = z.object({
@@ -26,6 +29,9 @@ const settingsSchema = z.object({
   timezone: z.string(),
   opsEmail: z.string().nullable(),
   offerDeadlineMinutes: z.number().int().nullable(),
+  visitToleranceMinutes: z.number().int(),
+  timesheetPeriod: z.enum(['weekly', 'biweekly', 'semimonthly']),
+  timesheetAnchor: z.string(),
   version: z.number().int(),
 });
 

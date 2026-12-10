@@ -7,6 +7,9 @@ const stored = {
   timezone: 'America/Vancouver',
   opsEmail: null,
   offerDeadlineMinutes: null,
+  visitToleranceMinutes: 15,
+  timesheetPeriod: 'biweekly' as const,
+  timesheetAnchor: '2026-01-05',
 };
 
 describe('settings form', () => {
@@ -26,5 +29,14 @@ describe('settings form', () => {
   it.each(['0', '0.1', '169', '-1', 'soon', '1.001'])('rejects %s hours', (hours) => {
     const result = settingsSchema.safeParse({ ...toForm(stored), offerDeadlineHours: hours });
     expect(result.success).toBe(false);
+  });
+
+  it('needs a Monday to count pay periods from', () => {
+    expect(
+      settingsSchema.safeParse({ ...toForm(stored), timesheetAnchor: '2026-01-06' }).success,
+    ).toBe(false);
+    expect(
+      settingsSchema.safeParse({ ...toForm(stored), timesheetAnchor: '2026-01-12' }).success,
+    ).toBe(true);
   });
 });

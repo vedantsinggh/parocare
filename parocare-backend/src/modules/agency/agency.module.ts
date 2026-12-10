@@ -28,6 +28,15 @@ export function createAgencyModule(deps: {
     /** Replies to Parocare mail go to the agency's operations address. */
     replyTo: async (tenantId: string): Promise<string | null> =>
       (await repository.find(tenantId))?.opsEmail ?? null,
+    periodSettings: async (tenantId: string) => {
+      const found = await repository.find(tenantId);
+      return {
+        kind: found?.timesheetPeriod ?? ('biweekly' as const),
+        anchor: found?.timesheetAnchor ?? '2026-01-05',
+      };
+    },
+    visitTolerance: async (tenantId: string): Promise<number> =>
+      (await repository.find(tenantId))?.visitToleranceMinutes ?? 15,
     offerDeadlineMinutes: async (tenantId: string): Promise<number | null> =>
       (await repository.find(tenantId))?.offerDeadlineMinutes ?? null,
   };

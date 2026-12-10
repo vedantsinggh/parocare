@@ -1,11 +1,12 @@
 'use client';
 
-import { Can, Permission } from '@parocare/permissions';
+import { Can, Permission, useCan } from '@parocare/permissions';
 import { Button, DataTable, EmptyState } from '@parocare/ui';
 import { z } from 'zod';
 
 import { useRecord } from '../../records/api';
 import { FormDialog, type Field } from '../../records/form-dialog';
+import { centsToText, moneyText, optionalMoney, toCents } from '../../records/money';
 import { Loaded } from '../../records/query-state';
 import { blankToNull, formatDate, optionalDate, requiredDate } from '../../records/values';
 import { ENGAGEMENTS, type Engagement } from './model';
@@ -14,8 +15,9 @@ const schema = z.object({
   type: z.enum(['employee', 'contractor']),
   startsOn: requiredDate,
   endsOn: optionalDate,
+  payRate: optionalMoney,
 });
-const fields: readonly Field[] = [
+const baseFields: readonly Field[] = [
   {
     name: 'type',
     label: 'Type',
@@ -29,9 +31,18 @@ const fields: readonly Field[] = [
 export function EngagementsTab({ caregiverId }: { caregiverId: string }) {
   const path = `/caregivers/${caregiverId}/engagements`;
   const engagements = useRecord<Engagement[]>(path);
-  const body = (values: z.infer<typeof schema>) => ({
+  const canPay = useCan(Permission.timesheets.payables.read);
+  const fields: readonly Field[] = canPay
+    ? [
+        ...baseFields,
+        { name: 'payRate', label: 'Pay rate per hour ($)', hint: 'Leave blank until agreed' },
+      ]
+    : baseFields;
+  // Without pay access the rate is not shown, and the API keeps whatever is stored.
+  const body = ({ payRate, ...values }: z.infer<typeof schema>) => ({
     ...values,
     endsOn: blankToNull(values.endsOn),
+    payRateCents: canPay ? toCents(payRate) : null,
   });
 
   return (
@@ -43,7 +54,12 @@ export function EngagementsTab({ caregiverId }: { caregiverId: string }) {
             trigger={<Button variant="outline">Add engagement</Button>}
             schema={schema}
             fields={fields}
-            initial={{ type: 'employee' as Engagement['type'], startsOn: '', endsOn: '' }}
+            initial={{
+              type: 'employee' as Engagement['type'],
+              startsOn: '',
+              endsOn: '',
+              payRate: '',
+            }}
             write={(values) => ({ method: 'POST', path, body: body(values) })}
             done="Engagement added"
           />
@@ -65,6 +81,18 @@ export function EngagementsTab({ caregiverId }: { caregiverId: string }) {
                 { header: 'Type', cell: (item) => ENGAGEMENTS[item.type] },
                 { header: 'Starts', cell: (item) => formatDate(item.startsOn) },
                 { header: 'Ends', cell: (item) => formatDate(item.endsOn) || 'Ongoing' },
+                ...(canPay
+                  ? [
+                      {
+                        header: 'Pay rate',
+                        numeric: true,
+                        cell: (item: Engagement) =>
+                          item.payRateCents === null
+                            ? 'Not set'
+                            : `${moneyText(item.payRateCents)}/h`,
+                      },
+                    ]
+                  : []),
                 {
                   header: 'Actions',
                   cell: (item) => (
@@ -86,6 +114,7 @@ export function EngagementsTab({ caregiverId }: { caregiverId: string }) {
                           type: item.type,
                           startsOn: item.startsOn,
                           endsOn: item.endsOn ?? '',
+                          payRate: centsToText(item.payRateCents),
                         }}
                         write={(values) => ({
                           method: 'PATCH',

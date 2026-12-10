@@ -1336,6 +1336,10 @@ export interface paths {
                                 timezone: string;
                                 opsEmail: string | null;
                                 offerDeadlineMinutes: number | null;
+                                visitToleranceMinutes: number;
+                                /** @enum {string} */
+                                timesheetPeriod: "weekly" | "biweekly" | "semimonthly";
+                                timesheetAnchor: string;
                                 version: number;
                             };
                             message: string;
@@ -1364,6 +1368,11 @@ export interface paths {
                         /** Format: email */
                         opsEmail: string | null;
                         offerDeadlineMinutes: number | null;
+                        visitToleranceMinutes: number;
+                        /** @enum {string} */
+                        timesheetPeriod: "weekly" | "biweekly" | "semimonthly";
+                        /** Format: date */
+                        timesheetAnchor: string;
                         version: number;
                     };
                 };
@@ -1383,6 +1392,10 @@ export interface paths {
                                 timezone: string;
                                 opsEmail: string | null;
                                 offerDeadlineMinutes: number | null;
+                                visitToleranceMinutes: number;
+                                /** @enum {string} */
+                                timesheetPeriod: "weekly" | "biweekly" | "semimonthly";
+                                timesheetAnchor: string;
                                 version: number;
                             };
                             message: string;
@@ -1754,6 +1767,1370 @@ export interface paths {
                             /** @enum {boolean} */
                             success: true;
                             data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                startsOn: string;
+                                endsOn: string;
+                                id: string | null;
+                                /** @enum {string} */
+                                status: "open" | "submitted" | "approved";
+                                version: number;
+                                caregivers: number;
+                                actualMinutes: number;
+                                needsReview: number;
+                            }[];
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/period": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startsOn: string;
+                    endsOn: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                startsOn: string;
+                                endsOn: string;
+                                id: string | null;
+                                /** @enum {string} */
+                                status: "open" | "submitted" | "approved";
+                                version: number;
+                                submittedAt: string | null;
+                                approvedAt: string | null;
+                                rows: {
+                                    /** Format: uuid */
+                                    caregiverId: string;
+                                    name: string;
+                                    /** @enum {string|null} */
+                                    engagement: "employee" | "contractor" | null;
+                                    visits: number;
+                                    scheduledMinutes: number;
+                                    actualMinutes: number;
+                                    needsReview: number;
+                                    employeePayableMinutes: number;
+                                    contractorPayableMinutes: number;
+                                    payRateCents: number | null;
+                                    payCents: number | null;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    clientId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                /** Format: uuid */
+                                clientId: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                basis: "actual" | "scheduled";
+                                rateCents: number | null;
+                                minimumMinutes: number | null;
+                                roundingMinutes: number | null;
+                                taxBasisPoints: number | null;
+                                startsOn: string;
+                                endsOn: string | null;
+                                notes: string | null;
+                            }[];
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clients/{id}/agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        basis: "actual" | "scheduled";
+                        rateCents: number | null;
+                        minimumMinutes: number | null;
+                        roundingMinutes: number | null;
+                        taxBasisPoints: number | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string | null;
+                        notes: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                /** Format: uuid */
+                                clientId: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                basis: "actual" | "scheduled";
+                                rateCents: number | null;
+                                minimumMinutes: number | null;
+                                roundingMinutes: number | null;
+                                taxBasisPoints: number | null;
+                                startsOn: string;
+                                endsOn: string | null;
+                                notes: string | null;
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/agreements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        basis: "actual" | "scheduled";
+                        rateCents: number | null;
+                        minimumMinutes: number | null;
+                        roundingMinutes: number | null;
+                        taxBasisPoints: number | null;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string | null;
+                        notes: string | null;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                /** Format: uuid */
+                                clientId: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                basis: "actual" | "scheduled";
+                                rateCents: number | null;
+                                minimumMinutes: number | null;
+                                roundingMinutes: number | null;
+                                taxBasisPoints: number | null;
+                                startsOn: string;
+                                endsOn: string | null;
+                                notes: string | null;
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/billing/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                /** Format: uuid */
+                                clientId: string;
+                                clientName: string;
+                                startsOn: string;
+                                endsOn: string;
+                                /** @enum {string} */
+                                status: "draft" | "ready" | "void";
+                                billableMinutes: number;
+                                subtotalCents: number | null;
+                                taxCents: number | null;
+                                totalCents: number | null;
+                                voidReason: string | null;
+                            }[];
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        clientId: string;
+                        /** Format: date */
+                        startsOn: string;
+                        /** Format: date */
+                        endsOn: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                draft: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    version: number;
+                                    number: number;
+                                    /** Format: uuid */
+                                    clientId: string;
+                                    clientName: string;
+                                    startsOn: string;
+                                    endsOn: string;
+                                    /** @enum {string} */
+                                    status: "draft" | "ready" | "void";
+                                    billableMinutes: number;
+                                    subtotalCents: number | null;
+                                    taxCents: number | null;
+                                    totalCents: number | null;
+                                    voidReason: string | null;
+                                };
+                                excluded: {
+                                    /** Format: uuid */
+                                    visitId: string;
+                                    date: string;
+                                    reason: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                /** Format: uuid */
+                                clientId: string;
+                                clientName: string;
+                                startsOn: string;
+                                endsOn: string;
+                                /** @enum {string} */
+                                status: "draft" | "ready" | "void";
+                                billableMinutes: number;
+                                subtotalCents: number | null;
+                                taxCents: number | null;
+                                totalCents: number | null;
+                                voidReason: string | null;
+                                lines: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    visitId: string;
+                                    date: string;
+                                    actualMinutes: number | null;
+                                    billedMinutes: number;
+                                    rateCents: number | null;
+                                    amountCents: number | null;
+                                    live: boolean;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/drafts/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/drafts/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    status?: "open" | "resolved";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                            }[];
+                            message: string;
+                            pagination: {
+                                page: number;
+                                pageSize: number;
+                                totalItems: number;
+                            };
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        summary: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        severity: "low" | "medium" | "high";
+                        /** Format: uuid */
+                        ownerId: string | null;
+                        /** Format: uuid */
+                        clientId: string | null;
+                        /** Format: uuid */
+                        caregiverId: string | null;
+                        /** Format: uuid */
+                        visitId: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        summary: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        severity: "low" | "medium" | "high";
+                        /** Format: uuid */
+                        ownerId: string | null;
+                        /** Format: uuid */
+                        clientId: string | null;
+                        /** Format: uuid */
+                        caregiverId: string | null;
+                        /** Format: uuid */
+                        visitId: string | null;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/incidents/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "note" | "action";
+                        body: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        resolution: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/incidents/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                version: number;
+                                number: number;
+                                summary: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "resolved";
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                clientId: string | null;
+                                clientName: string | null;
+                                caregiverId: string | null;
+                                caregiverName: string | null;
+                                visitId: string | null;
+                                resolution: string | null;
+                                reportedAt: string;
+                                timeline: {
+                                    /** @enum {string} */
+                                    kind: "created" | "note" | "action" | "severity" | "owner" | "resolved" | "reopened";
+                                    body: string;
+                                    by: string;
+                                    at: string;
+                                }[];
+                            };
                             message: string;
                             meta: {
                                 /** Format: date-time */
@@ -3091,6 +4468,7 @@ export interface paths {
                                 type: "employee" | "contractor";
                                 startsOn: string;
                                 endsOn: string | null;
+                                payRateCents: number | null;
                             }[];
                             message: string;
                             meta: {
@@ -3122,6 +4500,8 @@ export interface paths {
                         startsOn: string;
                         /** Format: date */
                         endsOn: string | null;
+                        /** @default null */
+                        payRateCents?: number | null;
                     };
                 };
             };
@@ -3143,6 +4523,7 @@ export interface paths {
                                 type: "employee" | "contractor";
                                 startsOn: string;
                                 endsOn: string | null;
+                                payRateCents: number | null;
                             };
                             message: string;
                             meta: {
@@ -3193,6 +4574,8 @@ export interface paths {
                         startsOn: string;
                         /** Format: date */
                         endsOn: string | null;
+                        /** @default null */
+                        payRateCents?: number | null;
                         version: number;
                     };
                 };
@@ -3215,6 +4598,7 @@ export interface paths {
                                 type: "employee" | "contractor";
                                 startsOn: string;
                                 endsOn: string | null;
+                                payRateCents: number | null;
                             };
                             message: string;
                             meta: {
@@ -5212,6 +6596,335 @@ export interface paths {
                             /** @enum {boolean} */
                             success: true;
                             data: Record<string, never>;
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verification/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    state?: "open" | "reviewed";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                visit: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    clientId: string;
+                                    clientName: string;
+                                    /** Format: uuid */
+                                    locationId: string;
+                                    locationLabel: string;
+                                    address: string;
+                                    seriesId: string | null;
+                                    date: string;
+                                    startMinute: number;
+                                    endMinute: number;
+                                    service: string | null;
+                                    instructions: string | null;
+                                    /** @enum {string} */
+                                    status: "scheduled" | "in_progress" | "completed" | "cancelled";
+                                    caregiverId: string | null;
+                                    caregiverName: string | null;
+                                    /** @enum {string|null} */
+                                    assignedAs: "employee" | "contractor" | null;
+                                    overrideReason: string | null;
+                                    published: boolean;
+                                    escalated: boolean;
+                                    cancelReason: string | null;
+                                    problems: {
+                                        code: string;
+                                        message: string;
+                                    }[];
+                                };
+                                outcome: {
+                                    /** @enum {string} */
+                                    state: "pending" | "clean" | "needsReview" | "reviewed";
+                                    actualMinutes: number | null;
+                                    exceptions: {
+                                        /** @enum {string} */
+                                        code: "notCovered" | "missed" | "missingClockOut" | "lateStart" | "earlyFinish" | "short" | "long";
+                                        message: string;
+                                    }[];
+                                    review: {
+                                        /** @enum {string} */
+                                        action: "accepted" | "corrected" | "notWorked";
+                                        reason: string;
+                                    } | null;
+                                };
+                            }[];
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verification/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                visit: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    clientId: string;
+                                    clientName: string;
+                                    /** Format: uuid */
+                                    locationId: string;
+                                    locationLabel: string;
+                                    address: string;
+                                    seriesId: string | null;
+                                    date: string;
+                                    startMinute: number;
+                                    endMinute: number;
+                                    service: string | null;
+                                    instructions: string | null;
+                                    /** @enum {string} */
+                                    status: "scheduled" | "in_progress" | "completed" | "cancelled";
+                                    caregiverId: string | null;
+                                    caregiverName: string | null;
+                                    /** @enum {string|null} */
+                                    assignedAs: "employee" | "contractor" | null;
+                                    overrideReason: string | null;
+                                    published: boolean;
+                                    escalated: boolean;
+                                    cancelReason: string | null;
+                                    problems: {
+                                        code: string;
+                                        message: string;
+                                    }[];
+                                };
+                                outcome: {
+                                    /** @enum {string} */
+                                    state: "pending" | "clean" | "needsReview" | "reviewed";
+                                    actualMinutes: number | null;
+                                    exceptions: {
+                                        /** @enum {string} */
+                                        code: "notCovered" | "missed" | "missingClockOut" | "lateStart" | "earlyFinish" | "short" | "long";
+                                        message: string;
+                                    }[];
+                                    review: {
+                                        /** @enum {string} */
+                                        action: "accepted" | "corrected" | "notWorked";
+                                        reason: string;
+                                    } | null;
+                                };
+                                history: {
+                                    /** @enum {string} */
+                                    action: "accepted" | "corrected" | "notWorked";
+                                    reason: string;
+                                    /** Format: uuid */
+                                    by: string;
+                                    at: string;
+                                    actualStart: string | null;
+                                    actualEnd: string | null;
+                                }[];
+                            };
+                            message: string;
+                            meta: {
+                                /** Format: date-time */
+                                timestamp: string;
+                                requestId: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verification/visits/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        action: "accepted" | "notWorked";
+                        reason: string;
+                        version: number;
+                    } | {
+                        /** @enum {string} */
+                        action: "corrected";
+                        reason: string;
+                        start: {
+                            /** Format: date */
+                            date: string;
+                            minute: number;
+                        };
+                        end: {
+                            /** Format: date */
+                            date: string;
+                            minute: number;
+                        };
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            success: true;
+                            data: {
+                                visit: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    version: number;
+                                    /** Format: uuid */
+                                    clientId: string;
+                                    clientName: string;
+                                    /** Format: uuid */
+                                    locationId: string;
+                                    locationLabel: string;
+                                    address: string;
+                                    seriesId: string | null;
+                                    date: string;
+                                    startMinute: number;
+                                    endMinute: number;
+                                    service: string | null;
+                                    instructions: string | null;
+                                    /** @enum {string} */
+                                    status: "scheduled" | "in_progress" | "completed" | "cancelled";
+                                    caregiverId: string | null;
+                                    caregiverName: string | null;
+                                    /** @enum {string|null} */
+                                    assignedAs: "employee" | "contractor" | null;
+                                    overrideReason: string | null;
+                                    published: boolean;
+                                    escalated: boolean;
+                                    cancelReason: string | null;
+                                    problems: {
+                                        code: string;
+                                        message: string;
+                                    }[];
+                                };
+                                outcome: {
+                                    /** @enum {string} */
+                                    state: "pending" | "clean" | "needsReview" | "reviewed";
+                                    actualMinutes: number | null;
+                                    exceptions: {
+                                        /** @enum {string} */
+                                        code: "notCovered" | "missed" | "missingClockOut" | "lateStart" | "earlyFinish" | "short" | "long";
+                                        message: string;
+                                    }[];
+                                    review: {
+                                        /** @enum {string} */
+                                        action: "accepted" | "corrected" | "notWorked";
+                                        reason: string;
+                                    } | null;
+                                };
+                                history: {
+                                    /** @enum {string} */
+                                    action: "accepted" | "corrected" | "notWorked";
+                                    reason: string;
+                                    /** Format: uuid */
+                                    by: string;
+                                    at: string;
+                                    actualStart: string | null;
+                                    actualEnd: string | null;
+                                }[];
+                            };
                             message: string;
                             meta: {
                                 /** Format: date-time */

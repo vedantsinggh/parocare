@@ -53,6 +53,11 @@ export function wallText(timezone: string, instant: Date): string {
   return `${date} ${timeText(minute)}`;
 }
 
+/** "4 Dec 2026", for a calendar date in a message. */
+export function dayText(date: string): string {
+  return moment.utc(date, 'YYYY-MM-DD', true).format('D MMM YYYY');
+}
+
 export function timeText(minute: number): string {
   const value = ((minute % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
   const pad = (part: number) => String(part).padStart(2, '0');

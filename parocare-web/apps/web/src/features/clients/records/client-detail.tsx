@@ -17,6 +17,7 @@ import { useRecord } from '../../records/api';
 import { FormDialog } from '../../records/form-dialog';
 import { Loaded } from '../../records/query-state';
 import { formatDate } from '../../records/values';
+import { AgreementsTable } from '../../billing/agreements/agreements-table';
 import { ContactsTab } from './contacts-tab';
 import { profileBody, profileFields, profileSchema, profileValues } from './forms';
 import { LocationsTab } from './locations-tab';
@@ -90,6 +91,7 @@ function Detail({ id }: { id: string }) {
   const canRequirements = useCan(Permission.clients.requirements.read);
   const canVisits = useCan(Permission.scheduling.visits.read);
   const canLocations = useCan(Permission.clients.locations.read);
+  const canBilling = useCan(Permission.billing.agreements.read);
 
   return (
     <Loaded query={client}>
@@ -112,6 +114,11 @@ function Detail({ id }: { id: string }) {
             content: <LocationsTab clientId={id} />,
           },
           canVisits && { value: 'visits', label: 'Visits', content: <VisitsTab clientId={id} /> },
+          canBilling && {
+            value: 'billing',
+            label: 'Billing',
+            content: <AgreementsTable clientId={id} />,
+          },
           { value: 'history', label: 'Status history', content: <HistoryTab clientId={id} /> },
         ];
         return (

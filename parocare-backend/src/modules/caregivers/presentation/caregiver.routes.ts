@@ -44,6 +44,7 @@ const engagementBody = {
   type: engagementType,
   startsOn: calendarDate,
   endsOn: calendarDate.nullable(),
+  payRateCents: z.number().int().min(1).max(10_000_000).nullable().default(null),
 };
 const credentialTypeBody = { name: requiredText(150), mandatory: z.boolean() };
 const credentialBody = {
@@ -85,6 +86,7 @@ const engagement = z.object({
   type: engagementType,
   startsOn: z.string(),
   endsOn: z.string().nullable(),
+  payRateCents: z.number().int().nullable(),
 });
 const credentialType = z.object({ ...saved, name: z.string(), mandatory: z.boolean() });
 const credential = z.object({

@@ -33,6 +33,7 @@ export const engagementsTable = pgTable('caregiver_engagements', {
   type: varchar('type', { length: 20 }).$type<Engagement['type']>().notNull(),
   startsOn: day('starts_on').notNull(),
   endsOn: day('ends_on'),
+  payRateCents: integer('pay_rate_cents'),
   ...auditColumns(),
 });
 
