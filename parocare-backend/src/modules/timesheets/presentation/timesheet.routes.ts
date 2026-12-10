@@ -19,6 +19,7 @@ const period = z.object({
   caregivers: z.number().int(),
   actualMinutes: z.number().int(),
   needsReview: z.number().int(),
+  pending: z.number().int(),
 });
 const row = z.object({
   caregiverId: z.uuid(),
@@ -28,6 +29,7 @@ const row = z.object({
   scheduledMinutes: z.number().int(),
   actualMinutes: z.number().int(),
   needsReview: z.number().int(),
+  pending: z.number().int(),
   employeePayableMinutes: z.number().int(),
   contractorPayableMinutes: z.number().int(),
   payRateCents: z.number().int().nullable(),

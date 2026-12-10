@@ -5,6 +5,8 @@ export type TokenProvider = () => string | null | Promise<string | null>;
 export type ApiClientOptions = {
   baseUrl: string;
   getToken: TokenProvider;
+  /** Extra headers derived at request time, such as an active support-session ID. */
+  getHeaders?: () => Record<string, string>;
   /** Called on a 401. Resolve true if a new token is ready, and the request runs once more. */
   onUnauthorized?: () => Promise<boolean>;
   /** Set to include to send cookies to the API origin. */
@@ -28,6 +30,18 @@ export type Page<T> = {
   pagination: PaginatedEnvelope<T>['pagination'];
 };
 
+/** Request failures that do not establish whether a protected resource is still available. */
+export function isTransientRequestFailure(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    return error.code === 'NETWORK_ERROR' || error.status === null || error.status === 408 ||
+      error.status === 429 || error.status >= 500;
+  }
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    return error.name === 'AbortError' || error.name === 'TimeoutError';
+  }
+  return false;
+}
+
 type ReadOptions = Omit<RequestOptions, 'method' | 'body'>;
 
 function isEnvelope(value: unknown): value is { success: boolean } {
@@ -48,6 +62,23 @@ function withQuery(path: string, query: QueryParams | undefined): string {
   }
   const text = params.toString();
   return text ? `${path}?${text}` : path;
+}
+
+async function readResponsePayload(response: Response, signal?: AbortSignal): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch (error) {
+    const isAbort = typeof error === 'object' && error !== null && 'name' in error &&
+      (error.name === 'AbortError' || error.name === 'TimeoutError');
+    if (signal?.aborted || isAbort) throw error;
+
+    // Fetch rejects malformed JSON with SyntaxError. Other body-read failures (for
+    // example, a stream terminating before completion) do not establish validity.
+    if (!(error instanceof SyntaxError)) {
+      throw new ApiError('NETWORK_ERROR', 'Could not read the server response');
+    }
+    return null;
+  }
 }
 
 export function createApiClient(options: ApiClientOptions) {
@@ -71,6 +102,7 @@ export function createApiClient(options: ApiClientOptions) {
     const headers: Record<string, string> = {
       Accept: 'application/json',
       ...requestOptions.headers,
+      ...options.getHeaders?.(),
     };
     if (token) {
       headers.Authorization = `Bearer ${token}`;
@@ -101,7 +133,7 @@ export function createApiClient(options: ApiClientOptions) {
       throw new ApiError('NETWORK_ERROR', 'Could not reach the server');
     }
 
-    const payload: unknown = await response.json().catch(() => null);
+    const payload = await readResponsePayload(response, requestOptions.signal);
     if (isEnvelope(payload) && !payload.success) {
       const { error, meta } = payload as ErrorEnvelope;
       throw new ApiError(error.code, error.message, meta.requestId, response.status);

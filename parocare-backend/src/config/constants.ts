@@ -3,6 +3,7 @@ export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_BODY_BYTES = 64 * 1024;
 export const REDACT_PATHS = [
   'req.headers.authorization',
+  'req.headers["x-support-session-id"]',
   'req.headers.cookie',
   'res.headers["set-cookie"]',
   'req.body.password',

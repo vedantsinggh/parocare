@@ -111,13 +111,8 @@ test('shows hours per pay period and blocks submission while visits need a decis
   await expect(page.getByRole('table', { name: 'Hours per caregiver' })).toBeVisible();
   const submit = page.getByRole('button', { name: 'Submit period' });
   if (await page.getByText(/still need a decision/).isVisible()) {
-    await submit.click();
-    await expect(
-      page
-        .getByRole('alert')
-        .filter({ hasText: /decision/ })
-        .first(),
-    ).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: /still need a decision/ })).toContainText(/before this period can be submitted/);
+    await expect(submit).toBeDisabled();
   } else {
     await submit.click();
     await expect(page.getByText('Period submitted')).toBeVisible();

@@ -31,6 +31,8 @@ export type WorkedVisit = {
   assignedAs: Visit['assignedAs'];
   clientId: string;
   date: string;
+  status: Visit['status'];
+  verificationAction: Review['action'] | null;
   scheduledMinutes: number;
   actualMinutes: number | null;
   state: Outcome['state'];
@@ -112,7 +114,8 @@ export class ReviewService {
       let actualStart: Date | null = null;
       let actualEnd: Date | null = null;
       if (input.action === 'corrected') {
-        [actualStart, actualEnd] = await this.correctedTimes(actor.tenantId, visit, input);
+        const clockIn = events.find((e) => e.type === 'in');
+        [actualStart, actualEnd] = await this.correctedTimes(actor.tenantId, visit, input, clockIn);
       } else if (
         input.action === 'accepted' &&
         !(events.some((e) => e.type === 'in') && events.some((e) => e.type === 'out'))
@@ -145,6 +148,8 @@ export class ReviewService {
       assignedAs: visit.assignedAs,
       clientId: visit.clientId,
       date: visit.date,
+      status: visit.status,
+      verificationAction: outcome.review?.action ?? null,
       scheduledMinutes: visit.endMinute - visit.startMinute,
       actualMinutes: outcome.actualMinutes,
       state: outcome.state,
@@ -199,13 +204,24 @@ export class ReviewService {
     tenantId: string,
     visit: Visit,
     input: { start: WallTime; end: WallTime },
+    clockIn?: ClockEvent,
   ): Promise<[Date, Date]> {
     const near = (wall: WallTime) =>
       wall.date >= addDays(visit.date, -1) && wall.date <= addDays(visit.date, 2);
     if (!near(input.start) || !near(input.end)) {
       throw new ValidationError('The times must be close to the visit date');
     }
-    const start = await this.clock.toInstant(tenantId, input.start);
+    const inputStart = await this.clock.toInstant(tenantId, input.start);
+    if (clockIn) {
+      const [recordedText, inputText] = await Promise.all([
+        this.clock.text(tenantId, clockIn.occurredAt),
+        this.clock.text(tenantId, inputStart),
+      ]);
+      if (recordedText !== inputText) {
+        throw new ValidationError('The recorded clock-in time cannot be changed');
+      }
+    }
+    const start = clockIn ? clockIn.occurredAt : inputStart;
     const end = await this.clock.toInstant(tenantId, input.end);
     const length = (end.getTime() - start.getTime()) / 60_000;
     if (length <= 0 || length > LONGEST_MINUTES) {

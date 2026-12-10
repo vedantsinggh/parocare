@@ -12,6 +12,7 @@ import {
   type StatusTone,
 } from '@parocare/ui';
 import Link from 'next/link';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -28,8 +29,12 @@ type Offer = Data<'/api/v1/coverage/visits/{id}/offers'>[number];
 const outcomes: Record<Suggestion['outcome'], { label: string; tone: StatusTone }> = {
   eligible: { label: 'Suitable', tone: 'success' },
   warning: { label: 'Check first', tone: 'warning' },
-  blocked: { label: 'Not possible', tone: 'neutral' },
+  blocked: { label: 'Not eligible', tone: 'error' },
 };
+const engagementLabels = {
+  employee: 'Employee',
+  contractor: 'Contractor',
+} as const;
 const offerStatuses: Record<Offer['status'], { label: string; tone: StatusTone }> = {
   pending: { label: 'Waiting', tone: 'info' },
   accepted: { label: 'Accepted', tone: 'success' },
@@ -79,7 +84,7 @@ function Person({ person, result }: { person: Suggestion; result: Result }) {
           {outcomes[person.outcome].label}
         </StatusBadge>
         <span className="text-muted-foreground">
-          {person.engagement ?? 'no engagement'}
+          {person.engagement ? engagementLabels[person.engagement] : 'No engagement'}
           {person.phone ? ` · ${person.phone}` : ''}
         </span>
       </div>
@@ -183,12 +188,18 @@ function Person({ person, result }: { person: Suggestion; result: Result }) {
 function Offers({ visitId }: { visitId: string }) {
   const offers = useRecord<Offer[]>(`/coverage/visits/${visitId}/offers`);
   const write = useWrite();
+  const [pending, setPending] = useState<{ id: string; action: 'confirm' | 'withdraw' } | null>(
+    null,
+  );
   const act = async (id: string, action: 'confirm' | 'withdraw') => {
+    setPending({ id, action });
     try {
       await write.mutateAsync({ method: 'POST', path: `/coverage/offers/${id}/${action}` });
       toast.success(action === 'confirm' ? 'Visit covered' : 'Offer withdrawn');
     } catch {
       // Shown below.
+    } finally {
+      setPending(null);
     }
   };
   if (!offers.data?.length) {
@@ -217,7 +228,8 @@ function Offers({ visitId }: { visitId: string }) {
                 <Can need={Permission.coverage.offers.confirm}>
                   <Button
                     size="small"
-                    loading={write.isPending}
+                    loading={pending?.id === offer.id && pending.action === 'confirm'}
+                    disabled={write.isPending}
                     aria-label={`Confirm ${offer.caregiverName}`}
                     onClick={() => void act(offer.id, 'confirm')}
                   >
@@ -230,6 +242,8 @@ function Offers({ visitId }: { visitId: string }) {
                   <Button
                     variant="outline"
                     size="small"
+                    loading={pending?.id === offer.id && pending.action === 'withdraw'}
+                    disabled={write.isPending}
                     aria-label={`Withdraw offer to ${offer.caregiverName}`}
                     onClick={() => void act(offer.id, 'withdraw')}
                   >
@@ -293,9 +307,9 @@ function Cover({ id }: { id: string }) {
               )}
             </section>
             {blocked.length > 0 ? (
-              <details>
+              <details open>
                 <summary className="cursor-pointer font-medium">
-                  Not possible ({blocked.length})
+                  Not eligible — why ({blocked.length})
                 </summary>
                 <ul className="mt-2 flex flex-col gap-2">
                   {blocked.map((person) => (

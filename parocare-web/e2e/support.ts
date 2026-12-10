@@ -38,6 +38,45 @@ export function createAgency(): { email: string; agency: string } {
   return { email, agency };
 }
 
+export function createPlatformOperator(): { email: string } {
+  const email = uniqueEmail('platform-operator');
+  execFileSync(
+    'npx',
+    [
+      'tsx',
+      'src/scripts/provision.ts',
+      'operator',
+      '--email',
+      email,
+      '--name',
+      'Support Operator',
+    ],
+    { cwd: backend, env: { ...process.env, OPERATOR_PASSWORD: PASSWORD } },
+  );
+  return { email };
+}
+
+export function createActiveAgency(): { email: string; agency: string } {
+  const email = uniqueEmail('active-owner');
+  const agency = `E2E ${randomUUID().slice(0, 8)}`;
+  execFileSync(
+    'npx',
+    [
+      'tsx',
+      'src/scripts/provision.ts',
+      'agency',
+      '--name',
+      agency,
+      '--email',
+      email,
+      '--owner',
+      'Alex Owner',
+    ],
+    { cwd: backend, env: { ...process.env, OWNER_PASSWORD: PASSWORD } },
+  );
+  return { email, agency };
+}
+
 /** Waits for the newest message to an address and returns its link. */
 export async function mailedLink(address: string): Promise<string> {
   let link = '';

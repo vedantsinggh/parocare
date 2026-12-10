@@ -18,6 +18,7 @@ import { createBillingModule } from './billing/billing.module.js';
 import { createIncidentsModule } from './incidents/incidents.module.js';
 import { createTimesheetsModule } from './timesheets/timesheets.module.js';
 import { createVerificationModule } from './verification/verification.module.js';
+import { createReportingModule } from './reporting/reporting.module.js';
 
 /** Builds the modules that work on visits. They refer to each other, so some links are late. */
 export function createOperations(deps: {
@@ -43,6 +44,7 @@ export function createOperations(deps: {
     visits,
     today: agency.today,
     staff,
+    notifier,
     invite: async (actor, person) => {
       const account = await deps
         .identity()
@@ -109,6 +111,11 @@ export function createOperations(deps: {
     notifier,
     lockAgency: lockAgency(database),
   });
+  const reporting = createReportingModule({
+    database,
+    clock: agency.clock,
+    reviews: verification.reviews,
+  });
   const outboxHandlers: OutboxHandlers = new Map([
     ...scheduling.outboxHandlers,
     ...coverage.outboxHandlers,
@@ -122,6 +129,7 @@ export function createOperations(deps: {
     timesheets,
     billing,
     incidents,
+    reporting,
     outboxHandlers,
   };
 }

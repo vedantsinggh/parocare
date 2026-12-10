@@ -1,5 +1,6 @@
 export {
   createApiClient,
+  isTransientRequestFailure,
   type ApiClient,
   type ApiClientOptions,
   type Page,

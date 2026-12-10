@@ -35,6 +35,22 @@ export class NoopLogger implements Logger {
   error(): void {}
 }
 
+export class RecordingLogger implements Logger {
+  readonly entries: Array<{
+    level: 'info' | 'error';
+    message: string;
+    fields?: Record<string, unknown>;
+  }> = [];
+
+  info(message: string, fields?: Record<string, unknown>): void {
+    this.entries.push({ level: 'info', message, ...(fields ? { fields } : {}) });
+  }
+
+  error(message: string, fields?: Record<string, unknown>): void {
+    this.entries.push({ level: 'error', message, ...(fields ? { fields } : {}) });
+  }
+}
+
 export class CapturingMailer implements Mailer {
   readonly sent: Mail[] = [];
   failing = false;

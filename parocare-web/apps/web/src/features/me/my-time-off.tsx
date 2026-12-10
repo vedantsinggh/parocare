@@ -29,11 +29,18 @@ function Requests() {
           <ul className="divide-y rounded-lg border bg-card">
             {items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <span>
-                  {formatDate(item.startsOn)}
-                  {item.endsOn === item.startsOn ? '' : ` – ${formatDate(item.endsOn)}`}
-                  {item.reason ? ` · ${item.reason}` : ''}
-                </span>
+                <div className="flex flex-col gap-0.5">
+                  <span>
+                    {formatDate(item.startsOn)}
+                    {item.endsOn === item.startsOn ? '' : ` – ${formatDate(item.endsOn)}`}
+                    {item.reason ? ` · ${item.reason}` : ''}
+                  </span>
+                  {item.status === 'declined' && item.decisionReason ? (
+                    <span className="text-xs text-muted-foreground">
+                      Decline reason: {item.decisionReason}
+                    </span>
+                  ) : null}
+                </div>
                 <StatusBadge tone={labels[item.status].tone}>
                   {labels[item.status].label}
                 </StatusBadge>

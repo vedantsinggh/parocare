@@ -12,6 +12,13 @@ export type CredentialDates = {
 export const CREDENTIAL_STATUSES = ['valid', 'expiring', 'expired', 'notYetValid'] as const;
 export type CredentialStatus = (typeof CREDENTIAL_STATUSES)[number];
 
+const statusRank: Record<CredentialStatus, number> = {
+  valid: 3,
+  expiring: 2,
+  notYetValid: 1,
+  expired: 0,
+};
+
 export function coversDate(credential: CredentialDates, date: string): boolean {
   return (
     (credential.issuedOn === null || credential.issuedOn <= date) &&
@@ -28,4 +35,18 @@ export function credentialStatus(credential: CredentialDates, today: string): Cr
   }
   const soon = addDays(today, EXPIRING_WITHIN_DAYS);
   return credential.expiresOn !== null && credential.expiresOn <= soon ? 'expiring' : 'valid';
+}
+
+/** Returns the strongest currently applicable status when credentials of one type overlap. */
+export function strongestCredentialStatus(
+  credentials: readonly CredentialDates[],
+  today: string,
+): CredentialStatus | null {
+  return credentials
+    .map((credential) => credentialStatus(credential, today))
+    .reduce<CredentialStatus | null>(
+      (strongest, status) =>
+        strongest === null || statusRank[status] > statusRank[strongest] ? status : strongest,
+      null,
+    );
 }

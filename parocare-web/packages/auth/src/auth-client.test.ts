@@ -55,6 +55,41 @@ describe('auth client', () => {
     expect(store.getState().status).toBe('unavailable');
   });
 
+  it('aborts refresh at its configured deadline without rejecting the persisted login', async () => {
+    let requestSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn<typeof fetch>((_input, init) => new Promise<Response>((_resolve, reject) => {
+      const signal = init?.signal;
+      if (!signal) {
+        reject(new Error('Expected the configured refresh deadline signal'));
+        return;
+      }
+      requestSignal = signal;
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const store = createSessionStore();
+    const auth = createAuthClient({
+      baseUrl: 'http://api.test',
+      basePath: '/auth',
+      store,
+      refreshTimeoutMs: 10,
+    });
+    store.getState().setSession('existing-token', profile);
+
+    await expect(auth.restoreResult()).resolves.toBe('unavailable');
+
+    expect(requestSignal?.aborted).toBe(true);
+    expect(store.getState()).toMatchObject({ status: 'signedIn', token: 'existing-token' });
+  });
+
+  it('surfaces a transient refresh failure distinctly for an unauthorized API request', async () => {
+    const { auth } = setup(async () => {
+      throw new TypeError('fetch failed');
+    });
+
+    await expect(auth.restoreForRequest()).rejects.toMatchObject({ code: 'NETWORK_ERROR', status: null });
+  });
+
   it('clears the session even if the sign-out call fails', async () => {
     const { auth, store } = setup(refused);
     store.getState().setSession('t', profile);

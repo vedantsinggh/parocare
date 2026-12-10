@@ -23,11 +23,13 @@ import {
   type IdentityModule,
 } from '../src/modules/identity/identity.module.js';
 import { createNotificationsModule } from '../src/modules/notifications/notifications.module.js';
+import { createPlatformModule } from '../src/modules/platform/platform.module.js';
 import { JwtAccessTokens } from '../src/shared/auth/jwt-token.js';
 import { createIdempotent } from '../src/shared/http/idempotent.js';
 import { IdempotencyService } from '../src/shared/idempotency/idempotency.js';
 import { SystemIdGenerator } from '../src/shared/ids/id-generator.js';
 import { OutboxWorker } from '../src/shared/outbox/outbox-worker.js';
+import type { Logger } from '../src/shared/logging/logger.js';
 import { CapturingMailer, FakeClock, FakeHasher, NoopLogger } from './fakes.js';
 
 type Database = {
@@ -92,6 +94,7 @@ export type SignedIn = {
 export async function createHarness(
   open: () => Promise<Database> = pglite,
   overrides: Partial<AppDependencies> = {},
+  logger: Logger = new NoopLogger(),
 ) {
   const database = await open();
   for (const file of await listMigrationFiles(migrationsDirectory())) {
@@ -100,7 +103,6 @@ export async function createHarness(
   const context = new DatabaseContext(database.db);
   const ids = new SystemIdGenerator();
   const clock = new FakeClock(new Date('2026-01-31T14:30:00.000Z'));
-  const logger = new NoopLogger();
   const mailer = new CapturingMailer();
   const outbox = new DrizzleOutbox(context, ids);
   const accessTokens = new JwtAccessTokens(SECRET, '15m');
@@ -140,6 +142,13 @@ export async function createHarness(
     audit,
     webAppUrl: ORIGIN,
   });
+  const platform = createPlatformModule({
+    database: context,
+    provisioning: identity.provisioning,
+    audit,
+    clock,
+    ids,
+  });
   for (const [kind, composer] of identity.emailComposers) {
     notifications.sender.register(kind, composer);
   }
@@ -158,6 +167,7 @@ export async function createHarness(
     authAttemptsPerMinute: 10_000,
     trustProxy: false,
     identity,
+    platform,
     agency,
     notifications,
     operations,
@@ -194,6 +204,8 @@ export async function createHarness(
     clock,
     context,
     identity,
+    platform,
+    logger,
     notifications,
     operations,
     mailer,

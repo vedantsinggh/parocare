@@ -64,6 +64,7 @@ export type TimeOff = RecordMeta & {
   status: (typeof TIME_OFF_STATUSES)[number];
   decidedBy: string | null;
   decidedAt: Date | null;
+  decisionReason: string | null;
 };
 
 type Period = { startsOn: string; endsOn: string | null };

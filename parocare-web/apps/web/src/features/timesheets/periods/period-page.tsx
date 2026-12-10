@@ -23,7 +23,7 @@ import { STATUSES, type PeriodDetail } from './model';
 
 type Row = PeriodDetail['rows'][number];
 
-function Actions({ period }: { period: PeriodDetail }) {
+function Actions({ period, unresolved }: { period: PeriodDetail; unresolved: number }) {
   const write = useWrite();
   const span = { startsOn: period.startsOn, endsOn: period.endsOn };
   const act = async (step: 'submit' | 'approve' | 'reopen', done: string) => {
@@ -46,6 +46,7 @@ function Actions({ period }: { period: PeriodDetail }) {
           <Can need={Permission.timesheets.periods.submit}>
             <Button
               loading={write.isPending}
+              disabled={unresolved > 0}
               onClick={() => void act('submit', 'Period submitted')}
             >
               Submit period
@@ -84,21 +85,22 @@ function Body({ startsOn, endsOn }: { startsOn: string; endsOn: string }) {
       {(period) => {
         const sum = (pick: (row: Row) => number) =>
           period.rows.reduce((total, row) => total + pick(row), 0);
-        const review = sum((row) => row.needsReview);
+        const unresolved = sum((row) => row.needsReview + row.pending);
         return (
           <>
             <PageHeader
               title={`${formatDate(period.startsOn)} to ${formatDate(period.endsOn)}`}
-              action={<Actions period={period} />}
+              action={<Actions period={period} unresolved={unresolved} />}
             />
             <div>
               <StatusBadge tone={STATUSES[period.status].tone}>
                 {STATUSES[period.status].label}
               </StatusBadge>
             </div>
-            {review > 0 && period.status === 'open' ? (
+            {unresolved > 0 && period.status === 'open' ? (
               <Alert>
-                {review} visit{review === 1 ? '' : 's'} still need a decision on the{' '}
+                {unresolved} visit{unresolved === 1 ? '' : 's'} still need a decision or completion
+                on the{' '}
                 <Link href="/visits" className="underline">
                   Visits page
                 </Link>{' '}

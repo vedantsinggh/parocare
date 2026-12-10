@@ -12,6 +12,7 @@ import { createOperations } from './modules/operations.js';
 import { createAgencyModule } from './modules/agency/agency.module.js';
 import { createNotificationsModule } from './modules/notifications/notifications.module.js';
 import { createIdentityModule, type IdentityModule } from './modules/identity/identity.module.js';
+import { createPlatformModule } from './modules/platform/platform.module.js';
 import { BcryptPasswordHasher } from './shared/auth/bcrypt-password-hasher.js';
 import { JwtAccessTokens } from './shared/auth/jwt-token.js';
 import { SystemClock } from './shared/clock/clock.js';
@@ -71,6 +72,13 @@ export function createRuntime(env: Env, database: DatabaseClient) {
     audit,
     webAppUrl,
   });
+  const platform = createPlatformModule({
+    database: context,
+    provisioning: identity.provisioning,
+    audit,
+    clock,
+    ids,
+  });
   for (const [kind, composer] of identity.emailComposers) {
     notifications.sender.register(kind, composer);
   }
@@ -82,7 +90,7 @@ export function createRuntime(env: Env, database: DatabaseClient) {
     logger,
   );
   const idempotency = new IdempotencyService(new DrizzleIdempotencyStore(context), context, clock);
-  return { identity, agency, notifications, operations, outboxWorker, idempotency };
+  return { identity, agency, notifications, operations, platform, outboxWorker, idempotency };
 }
 
 export async function buildProductionApp(
@@ -99,6 +107,7 @@ export async function buildProductionApp(
     authAttemptsPerMinute: env.AUTH_RATE_LIMIT_MAX,
     trustProxy: env.TRUST_PROXY === 'true',
     identity: runtime.identity,
+    platform: runtime.platform,
     agency: runtime.agency,
     notifications: runtime.notifications,
     operations: runtime.operations,

@@ -1,4 +1,4 @@
-export { createAuthClient, type AuthClient, type AuthClientOptions } from './auth-client';
+export { createAuthClient, type AuthClient, type AuthClientOptions, type AuthRestoreResult } from './auth-client';
 export { SessionProvider, useSession, useSessionStore } from './session-context';
 export {
   createSessionStore,
