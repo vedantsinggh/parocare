@@ -41,6 +41,8 @@ test('reviews visits with problems and corrects one, keeping the original', asyn
 
   const dialog = page.getByRole('dialog', { name: 'Review visit' });
   await expect(dialog.getByText('No clock-out', { exact: true }).first()).toBeVisible();
+  await expect(dialog.getByText('Verified', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Corrected', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Save decision' }).click();
   await expect(dialog.getByText('Give a reason')).toBeVisible();
   await dialog.getByLabel('Actual end').fill('23:59');

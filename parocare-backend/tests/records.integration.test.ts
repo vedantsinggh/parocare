@@ -336,9 +336,30 @@ describe.each(engines)('clients and caregivers on $engine', ({ open, concurrent 
       caregiverName: 'Asha Patel',
     });
     expect(
-      (await call(owner, 'POST', decide, { decision: 'declined', version: 2 })).statusCode,
+      (await call(owner, 'POST', decide, { decision: 'declined', reason: 'Too late', version: 2 }))
+        .statusCode,
     ).toBe(422);
     expect(await read(owner, '/time-off?status=pending')).toEqual([]);
+
+    const second = await create(owner, `/caregivers/${s.caregiver.id}/time-off`, {
+      startsOn: '2026-03-01',
+      endsOn: '2026-03-01',
+      reason: 'Appointment',
+    });
+    const secondDecide = `/time-off/${second.id}/decision`;
+    expect(
+      (await call(owner, 'POST', secondDecide, { decision: 'declined', version: 1 })).statusCode,
+    ).toBe(422);
+    const declined = await call(owner, 'POST', secondDecide, {
+      decision: 'declined',
+      reason: 'Short staffed on that day',
+      version: 1,
+    });
+    expect(declined.statusCode).toBe(200);
+    expect(declined.json().data).toMatchObject({
+      status: 'declined',
+      decisionReason: 'Short staffed on that day',
+    });
   });
 
   it.runIf(concurrent)('keeps engagements apart when two are added at once', async () => {

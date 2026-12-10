@@ -16,7 +16,7 @@ import {
 } from '../../../shared/eligibility/credentials.js';
 import { NotFoundError, ValidationError } from '../../../shared/errors/domain-error.js';
 import type { ActorContext } from '../../../shared/http/actor.js';
-import type { StaffDirectory } from '../../../shared/notifications/ports.js';
+import type { Notifier, StaffDirectory } from '../../../shared/notifications/ports.js';
 import type { RecordMeta, RecordStore } from '../../../shared/persistence/record-store.js';
 import {
   assertPeriod,
@@ -89,6 +89,7 @@ export class CaregiverService {
     private readonly today: AgencyToday,
     private readonly staff: () => StaffDirectory,
     private readonly invite: InviteCaregiver,
+    private readonly notifier: Notifier,
   ) {
     const kind = <T extends RecordMeta>(
       store: RecordStore<T>,
@@ -390,6 +391,7 @@ export class CaregiverService {
         status: 'pending',
         decidedBy: null,
         decidedAt: null,
+        decisionReason: null,
       });
       const [view] = await this.withNames(actor.tenantId, [created]);
       return view as TimeOffView;
@@ -407,6 +409,7 @@ export class CaregiverService {
         status: 'pending',
         decidedBy: null,
         decidedAt: null,
+        decisionReason: null,
       }),
     );
     const [view] = await this.withNames(actor.tenantId, [request]);
@@ -438,24 +441,52 @@ export class CaregiverService {
   decideTimeOff(
     actor: ActorContext,
     id: string,
-    input: { decision: 'approved' | 'declined'; version: number },
+    input: { decision: 'approved' | 'declined'; reason?: string | null | undefined; version: number },
   ): Promise<TimeOffView> {
     authorize(actor, P.caregivers.timeOff.approve);
+    const trimmed = input.reason?.trim() ?? '';
+    if (input.decision === 'declined' && !trimmed) {
+      throw new ValidationError('Enter a reason for declining');
+    }
     return this.records.run(async () => {
       const request = await this.records.require(this.timeOffKind, actor.tenantId, id);
       // Assignment takes the same lock, so the two cannot pass each other.
-      await this.caregiver.store.lock(actor.tenantId, request.caregiverId);
+      const person = await this.caregiver.store.lock(actor.tenantId, request.caregiverId);
       if (request.status !== 'pending') {
         throw new ValidationError('This request has already been decided');
       }
+      const decisionReason = input.decision === 'declined' ? trimmed : null;
       const next = await this.records.change(
         this.timeOffKind,
         actor,
         id,
         input.version,
-        { status: input.decision, decidedBy: actor.actorId, decidedAt: this.records.now() },
+        {
+          status: input.decision,
+          decidedBy: actor.actorId,
+          decidedAt: this.records.now(),
+          decisionReason,
+        },
         input.decision,
       );
+      if (person?.userId) {
+        const span =
+          request.startsOn === request.endsOn
+            ? request.startsOn
+            : `${request.startsOn} to ${request.endsOn}`;
+        await this.notifier.notify({
+          tenantId: actor.tenantId,
+          userIds: [person.userId],
+          category: 'schedule',
+          title: input.decision === 'approved' ? 'Time off approved' : 'Time off declined',
+          body:
+            input.decision === 'declined'
+              ? `Your time-off request for ${span} was declined: ${decisionReason}`
+              : `Your time-off request for ${span} was approved.`,
+          link: '/my/time-off',
+          email: true,
+        });
+      }
       const [view] = await this.withNames(actor.tenantId, [next]);
       return view as TimeOffView;
     });

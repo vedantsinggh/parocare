@@ -1,6 +1,11 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
-import { auditLogTable, idempotencyKeysTable, outboxEventsTable } from './platform.tables.js';
+import {
+  auditLogTable,
+  idempotencyKeysTable,
+  outboxEventsTable,
+  supportSessionsTable,
+} from './platform.tables.js';
 import {
   oneTimeTokensTable,
   operatorsTable,
@@ -88,6 +93,7 @@ export const schema = {
   auditLog: auditLogTable,
   outboxEvents: outboxEventsTable,
   idempotencyKeys: idempotencyKeysTable,
+  supportSessions: supportSessionsTable,
 };
 
 export type AppSchema = typeof schema;

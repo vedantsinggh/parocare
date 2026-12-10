@@ -82,6 +82,7 @@ export function createIdentityModule(deps: {
       ids,
       database,
       audit,
+      deps.mail,
     ),
     directory: new AccountDirectory(accounts),
     emailComposers: links.composers(),

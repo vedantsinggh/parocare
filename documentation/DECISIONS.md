@@ -38,41 +38,33 @@ Not yet confirmed by the product team.
 | What is flagged | Not covered, no clock-in, no clock-out, late start, early finish, short, long |
 | What "short" means | Small lateness and early leaving that add up past the tolerance; larger ones are named on their own |
 | Decisions | Accept the clocked times, record actual times, or not worked; each needs a reason. Decisions are never edited: a later one counts |
-| Who decides | Anyone with `verification.exceptions.review`; recording times also needs `verification.clock.correct`. Owners, Admins and Schedulers have both |
+| Who decides | Owners, Admins and Schedulers may review; recording corrected times requires additional authorization |
 | Caregiver told of a correction | No |
 | Queue window | The last two months |
 
-## Scheduling, coverage and clock: choices made while building
+## Product behavior to confirm
 
-Not yet confirmed by the product team. Each is small to change.
+These choices are present in the implementation but have not been confirmed as product policy.
 
-| Choice | Why |
-|---|---|
-| Only missing or expired credentials can be overridden, by Owner and Admin, with a reason | Suggested earlier; a clash, exclusion or time off should never be overridden |
-| Once published, a visit's changes reach the caregiver at once; publishing covers drafts only | Nobody should work from a stale schedule |
-| A week with conflicts cannot be published | The mockup shows zero conflicts remaining |
-| Visits can be added only for active clients; a status change flags future visits and cancels nothing | Acceptance scenario E |
-| A series creates visits 12 weeks ahead, topped up weekly, and pauses while the client is not active | |
-| A contractor's confirmed visit cannot change in time, place or service; it must be reopened and offered again | They accepted specific terms |
-| Offers show the city and service, not the client or address, until confirmed | Need to know |
-| Clock-in is allowed on the day of the visit until it ends; clock-out until the end of the next day | Otherwise the office records the time (subphase 10) |
-| Entry instructions are hidden from the caregiver once the visit is over | Need to know |
-| Emails never name a client | Email is not private enough |
-| Linking a caregiver to an account needs `identity.accounts.update` (Owner, Admin) | It decides whose records an account opens |
-| Contractor offers need a deadline; blank unless the agency sets a default | Not to be invented |
+- Time-off declines currently require a reason of up to 500 characters. Caregivers receive in-app and email notices when requests are approved or declined; decline notices include the reason.
+- A phone-recorded clock-in remains evidence and cannot be changed during office correction. The clock-out may be corrected. Visits that are pending or need review block timesheet submission.
+- Credential overrides are limited to missing or expired credentials, require a reason, and are available to Owners and Admins. Scheduling conflicts, exclusions and time off are not overridable.
+- Publishing applies changes to published visits immediately; weeks with conflicts cannot be published. Client status changes flag future visits but do not cancel them.
+- Recurring visits are created 12 weeks ahead and topped up weekly; a series pauses while its client is inactive.
+- A confirmed contractor visit cannot be changed in time, place or service; it must be reopened and offered again. Before confirmation, an offer shows city and service, not client or address.
+- Clock-in is allowed on the visit day until the visit ends; clock-out is allowed until the end of the following day. Entry instructions are hidden after the visit.
+- Emails do not name clients. Linking a caregiver account is restricted to Owners and Admins.
 
-## Defaults in use, change if wrong
+## Defaults in use; confirm if needed
 
 | Default | Where it matters |
 |---|---|
-| Open configuration (rates, offer deadline, geofence, approvers) stays blank; nothing is invented | Settings, scheduling, billing |
-| Pay periods every two weeks, counted from Monday 5 January 2026; an agency setting (weekly and twice-monthly also offered) | Subphase 11 |
-| Timesheet approval limited to Owner and Admin (`timesheets.periods.approve`); Schedulers may submit | Subphase 11 |
-| Pay and bill rates blank until entered; timesheets and drafts then show hours only, no amounts | Subphases 11–12 |
-| No tax unless a client's agreement sets a percentage | Subphase 12 |
-| Grants-screen wildcards such as `scheduling.*` are shorthand; exact strings are stored | Permissions |
-| Token lifetimes: access 15 minutes, session 14 idle days, invitation 7 days, reset 1 hour | Identity |
-| Deployment on AWS in a Canadian region (suggested, not required by any document) | Subphase 16 |
+| Rates, offer deadlines, geofence and approvers remain unset until an agency configures them | Settings, scheduling, billing |
+| Pay periods default to every two weeks from Monday 5 January 2026; weekly and twice-monthly periods are also available | Timesheets |
+| Owners and Admins approve timesheets; Schedulers may submit | Timesheets |
+| Pay and bill rates remain blank until entered; without rates, totals show hours only | Timesheets and invoice drafts |
+| Tax is applied only when a client's agreement sets a percentage | Invoice drafts |
+| Access tokens last 15 minutes; sessions last 14 idle days; invitations last 7 days; password resets last 1 hour | Identity |
 
 ## Open questions for the product team
 
@@ -88,14 +80,26 @@ Built with the defaults shown. Each can be changed: period and approvers in sett
 
 ### Needed later
 
-4. Bill rates and tax handling for invoice drafts. Built: one hourly rate per client agreement, blank until entered; tax only if the agreement sets a percentage; a rate per service is not supported.
-5. Which email service for the pilot? Development uses SMTP.
-6. Is the 4-hour offer deadline in the settings mockup approved, or blank per agency?
-7. Is the override rule above right: Owners and Admins, for credentials only, with a reason?
-8. Are the verification choices above right: 15-minute tolerance and the meaning of "short"?
-9. Will any caregiver work for two agencies on Parocare? The current design needs a separate email for each.
-10. Does the authorization PRD's role management need screens in Phase 1?
-11. Which parts of the general [frontend handover](./reference/Frontend-Observability-Handover.md) are intended for Parocare?
-12. Should the repository stay public?
+1. Confirm invoice-draft billing rates and tax handling. The current model uses one hourly rate per client agreement, with no rate per service.
+2. Which email service should be used for the pilot?
+3. Is the four-hour contractor offer deadline shown in the settings mockup approved, or should it remain unset by default?
+4. Are the credential-only override rule and verification choices above correct, including the 15-minute tolerance and meaning of “short”?
+5. May a caregiver work for more than one agency on Parocare? The current design requires a separate email for each agency.
+6. Does the authorization PRD's role management require screens in Phase 1?
+7. Which parts of the general [frontend handover](./reference/Frontend-Observability-Handover.md) apply to Parocare?
+8. Should the repository remain public?
+9. Which deployment region should be used? A Canadian AWS region has been suggested but is not required by the current documents.
 
-Still unset by the requirements: offer deadlines, rates, geofence policy, approvers, pilot pricing, and whether to enable drag-and-drop, GPS or signatures.
+Offer deadlines, rates, geofence policy, approvers and pilot pricing remain unset. Drag-and-drop, GPS and signatures remain out of scope unless the product requirements change.
+
+## Reporting definitions
+
+Subphase 14 provides a dashboard and six fixed reports: visit counts, approved work hours, continuity, replacement activity, credential status, and timesheet and invoice-draft totals. Date filters use inclusive calendar dates. A period or invoice draft that overlaps the selected range is included as a whole; approved hours are not prorated. Approved work hours come from approved timesheets and classify employee and contractor hours separately.
+
+Continuity is the share of completed, verified visits assigned to the most frequent caregiver for a client. Unassigned completed visits remain in the denominator; cancelled, pending and needs-review visits are excluded. Credential status is interpreted for the selected date (or the agency's local current date), and missing status applies to mandatory credentials only. Reports are permission-gated and can be exported as CSV.
+
+## Support-session decisions
+
+Subphase 15 support is time-limited, audited, and read-only. A platform operator may start a session for an active or suspended agency without changing its status. The session requires a nonblank justification and lasts exactly 60 minutes; it cannot be extended or reopened. Only the operator who started it can end it, and multiple sessions may be active for one agency at the same time.
+
+Support access is tied to its originating operator and one target agency. The agency experience displays a persistent indicator identifying support mode and read-only access. Agency data can be viewed but not changed while support is active. Ending or expiry immediately removes support access; ordinary agency authentication remains separate. Start and end are auditable, with the operator, agency and session identified and without justification or credentials in audit details.

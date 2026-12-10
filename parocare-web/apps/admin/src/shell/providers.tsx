@@ -5,6 +5,8 @@ import { SessionProvider } from '@parocare/auth';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
+import { SupportSessionProvider } from '@/features/platform/supportSessions/support-session-context';
+import { authClient } from '@/lib/api';
 import { sessionStore } from '@/lib/session';
 
 /** A 4xx answer will not change on retry. */
@@ -18,8 +20,10 @@ export function Providers({ children }: { children: ReactNode }) {
     () => new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } }),
   );
   return (
-    <SessionProvider store={sessionStore}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <SessionProvider store={sessionStore} restore={authClient.restore}>
+      <QueryClientProvider client={queryClient}>
+        <SupportSessionProvider>{children}</SupportSessionProvider>
+      </QueryClientProvider>
     </SessionProvider>
   );
 }

@@ -68,5 +68,6 @@ export const timeOffTable = pgTable('time_off_requests', {
   status: varchar('status', { length: 20 }).$type<TimeOff['status']>().notNull(),
   decidedBy: uuid('decided_by'),
   decidedAt: instant('decided_at'),
+  decisionReason: varchar('decision_reason', { length: 500 }),
   ...auditColumns(),
 });

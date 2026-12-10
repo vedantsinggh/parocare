@@ -28,12 +28,17 @@ export function useRecord<T>(path: string, enabled = true) {
   });
 }
 
-export function useRecordPage<T>(path: string, query: Record<string, string | number>) {
+export function useRecordPage<T>(
+  path: string,
+  query: Record<string, string | number>,
+  enabled = true,
+) {
   const root = useRoot();
   return useQuery({
     queryKey: [...root, path, query],
     queryFn: ({ signal }) => api.getPage<T>(`${API}${path}`, { signal, query }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

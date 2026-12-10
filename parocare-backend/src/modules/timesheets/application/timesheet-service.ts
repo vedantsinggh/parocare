@@ -41,6 +41,7 @@ export type Row = {
   scheduledMinutes: number;
   actualMinutes: number;
   needsReview: number;
+  pending: number;
   /** Kept apart so employee and contractor pay are never added together. */
   employeePayableMinutes: number;
   contractorPayableMinutes: number;
@@ -55,6 +56,7 @@ export type PeriodView = Span & {
   caregivers: number;
   actualMinutes: number;
   needsReview: number;
+  pending: number;
 };
 
 const SHOWN = 8;
@@ -104,6 +106,7 @@ export class TimesheetService {
           caregivers: rows.length,
           actualMinutes: rows.reduce((total, row) => total + row.actualMinutes, 0),
           needsReview: rows.reduce((total, row) => total + row.needsReview, 0),
+          pending: rows.reduce((total, row) => total + row.pending, 0),
         };
       }),
     );
@@ -247,6 +250,7 @@ export class TimesheetService {
         scheduledMinutes: 0,
         actualMinutes: 0,
         needsReview: 0,
+        pending: 0,
         employeePayableMinutes: 0,
         contractorPayableMinutes: 0,
         payRateCents: null,
@@ -260,6 +264,7 @@ export class TimesheetService {
       row.scheduledMinutes += visit.scheduledMinutes;
       row.actualMinutes += minutes;
       row.needsReview += visit.state === 'needsReview' ? 1 : 0;
+      row.pending += visit.state === 'pending' ? 1 : 0;
       row[as === 'employee' ? 'employeePayableMinutes' : 'contractorPayableMinutes'] += minutes;
       row.engagement = engagement?.type ?? row.engagement;
       row.payRateCents = engagement?.payRateCents ?? row.payRateCents;
@@ -288,6 +293,7 @@ export class TimesheetService {
         scheduledMinutes: line.scheduledMinutes,
         actualMinutes: line.actualMinutes,
         needsReview: 0,
+        pending: 0,
         employeePayableMinutes: line.engagement === 'employee' ? line.payableMinutes : 0,
         contractorPayableMinutes: line.engagement === 'contractor' ? line.payableMinutes : 0,
         payRateCents: line.payRateCents,

@@ -22,7 +22,10 @@ export type Offer = RecordMeta & {
 };
 
 /** Pending past its deadline counts as expired even before the timer has run. */
-export function effectiveStatus(offer: Offer, now: Date): Offer['status'] {
+export function effectiveStatus(
+  offer: Pick<Offer, 'status' | 'deadlineAt'>,
+  now: Date,
+): Offer['status'] {
   return offer.status === 'pending' && offer.deadlineAt <= now ? 'expired' : offer.status;
 }
 

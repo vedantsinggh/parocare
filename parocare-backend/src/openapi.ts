@@ -10,6 +10,7 @@ export async function renderOpenApiDocument(): Promise<string> {
     trustProxy: false,
     authAttemptsPerMinute: 1,
     identity: {} as AppDependencies['identity'],
+    platform: {} as AppDependencies['platform'],
     agency: {} as AppDependencies['agency'],
     notifications: {} as AppDependencies['notifications'],
     operations: {
@@ -21,6 +22,7 @@ export async function renderOpenApiDocument(): Promise<string> {
       timesheets: {},
       billing: {},
       incidents: {},
+      reporting: { reporting: {} },
     } as AppDependencies['operations'],
     idempotent: (_request, _reply, _statusCode, work) => work(),
     checkDatabase: () => Promise.resolve(false),

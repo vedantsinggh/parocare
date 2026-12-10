@@ -7,6 +7,7 @@ import {
   Details,
   Dialog,
   SelectField,
+  StatusBadge,
   TextAreaField,
   TextField,
 } from '@parocare/ui';
@@ -39,12 +40,14 @@ function Form({ detail, close }: { detail: Detail; close: () => void }) {
     ...(!clocked('in') ? [{ value: 'notWorked', label: 'Not worked' }] : []),
   ];
   const [action, setAction] = useState(actions[0]?.value ?? '');
+  const recordedIn = clocked('in');
+  const recordedOut = clocked('out');
   const startText =
-    clocked('in') ??
+    recordedIn ??
     `${visit.date} ${String(Math.floor(visit.startMinute / 60)).padStart(2, '0')}:${String(visit.startMinute % 60).padStart(2, '0')}`;
   const [startDate, setStartDate] = useState(startText.slice(0, 10));
   const [start, setStart] = useState(startText.slice(11, 16));
-  const endDefault = clocked('out');
+  const endDefault = recordedOut;
   const [endDate, setEndDate] = useState(
     endDefault?.slice(0, 10) ?? (visit.endMinute > 1440 ? addDays(visit.date, 1) : visit.date),
   );
@@ -57,7 +60,9 @@ function Form({ detail, close }: { detail: Detail; close: () => void }) {
       setProblem('Give a reason');
       return;
     }
-    if (action === 'corrected' && (!start || !end)) {
+    const effectiveStartDate = recordedIn ? recordedIn.slice(0, 10) : startDate;
+    const effectiveStart = recordedIn ? recordedIn.slice(11, 16) : start;
+    if (action === 'corrected' && (!effectiveStart || !end)) {
       setProblem('Enter both times');
       return;
     }
@@ -71,7 +76,7 @@ function Form({ detail, close }: { detail: Detail; close: () => void }) {
             ? {
                 action,
                 reason,
-                start: { date: startDate, minute: toMinute(start) },
+                start: { date: effectiveStartDate, minute: toMinute(effectiveStart) },
                 end: { date: endDate, minute: toMinute(end) },
                 version: visit.version,
               }
@@ -114,31 +119,74 @@ function Form({ detail, close }: { detail: Detail; close: () => void }) {
             options={actions}
           />
           {action === 'corrected' ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label="Start date"
-                type="date"
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
-              />
-              <TextField
-                label="Actual start"
-                type="time"
-                value={start}
-                onChange={(event) => setStart(event.target.value)}
-              />
-              <TextField
-                label="End date"
-                type="date"
-                value={endDate}
-                onChange={(event) => setEndDate(event.target.value)}
-              />
-              <TextField
-                label="Actual end"
-                type="time"
-                value={end}
-                onChange={(event) => setEnd(event.target.value)}
-              />
+            <div className="flex flex-col gap-3">
+              {recordedIn ? (
+                <div className="flex items-center justify-between rounded-md border bg-muted p-3">
+                  <div>
+                    <p className="text-sm font-medium">Actual start</p>
+                    <p className="text-sm tabular-nums">{recordedIn}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Recorded from caregiver phone; locked.
+                    </p>
+                  </div>
+                  <StatusBadge tone="success">Verified</StatusBadge>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 rounded-md border p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Start time</span>
+                    <StatusBadge tone="warning">Corrected</StatusBadge>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <TextField
+                      label="Start date"
+                      type="date"
+                      value={startDate}
+                      onChange={(event) => setStartDate(event.target.value)}
+                    />
+                    <TextField
+                      label="Actual start"
+                      type="time"
+                      value={start}
+                      onChange={(event) => setStart(event.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-col gap-2 rounded-md border p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">End time</span>
+                  <StatusBadge
+                    tone={
+                      recordedOut &&
+                      endDate === recordedOut.slice(0, 10) &&
+                      end === recordedOut.slice(11, 16)
+                        ? 'success'
+                        : 'warning'
+                    }
+                  >
+                    {recordedOut &&
+                    endDate === recordedOut.slice(0, 10) &&
+                    end === recordedOut.slice(11, 16)
+                      ? 'Verified'
+                      : 'Corrected'}
+                  </StatusBadge>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <TextField
+                    label="End date"
+                    type="date"
+                    value={endDate}
+                    onChange={(event) => setEndDate(event.target.value)}
+                  />
+                  <TextField
+                    label="Actual end"
+                    type="time"
+                    value={end}
+                    onChange={(event) => setEnd(event.target.value)}
+                  />
+                </div>
+              </div>
             </div>
           ) : null}
           <TextAreaField

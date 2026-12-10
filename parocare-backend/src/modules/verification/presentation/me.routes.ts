@@ -51,6 +51,7 @@ const timeOff = z.object({
   endsOn: z.string(),
   reason: z.string().nullable(),
   status: z.enum(TIME_OFF_STATUSES),
+  decisionReason: z.string().nullable(),
 });
 const one = <T extends z.ZodType>(schema: T) => ({ 200: successSchema(schema) });
 

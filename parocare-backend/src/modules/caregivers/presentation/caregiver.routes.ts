@@ -120,6 +120,7 @@ const timeOff = z.object({
   endsOn: z.string(),
   reason: z.string().nullable(),
   status: timeOffStatus,
+  decisionReason: z.string().nullable(),
 });
 
 const one = <T extends z.ZodType>(schema: T) => ({ 200: successSchema(schema) });
@@ -398,7 +399,16 @@ export function registerCaregiverRoutes(app: FastifyInstance, caregivers: Caregi
     {
       schema: {
         params,
-        body: z.strictObject({ decision: z.enum(['approved', 'declined']), version }),
+        body: z
+          .strictObject({
+            decision: z.enum(['approved', 'declined']),
+            reason: optionalText(500).optional(),
+            version,
+          })
+          .refine(
+            (value) => value.decision !== 'declined' || Boolean(value.reason?.trim()),
+            { path: ['reason'], message: 'Enter a reason for declining' },
+          ),
         response: one(timeOff),
       },
     },

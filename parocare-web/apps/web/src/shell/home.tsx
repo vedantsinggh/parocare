@@ -1,9 +1,9 @@
 'use client';
 
 import { Permission, useCan } from '@parocare/permissions';
-import { EmptyState, PageHeader } from '@parocare/ui';
 
 import { MySchedule } from '@/features/me/my-schedule';
+import { ReportingDashboard } from '@/features/reporting/dashboard/dashboard';
 
 /** Office staff get the operations home; caregivers get their own schedule. */
 export function Home() {
@@ -13,9 +13,6 @@ export function Home() {
     return <MySchedule />;
   }
   return (
-    <>
-      <PageHeader title="Operations home" description="What needs attention today" />
-      <EmptyState title="Nothing to show yet" message="The action queue arrives with reporting." />
-    </>
+    <ReportingDashboard />
   );
 }
